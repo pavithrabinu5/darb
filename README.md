@@ -1,0 +1,73 @@
+# Darb (درب)
+
+**Safe, low-impact 4x4 routes through the Liwa dunes.**
+Tatweer Hackathon Edition 2 · Track 1: Environment · Al Dhafra
+
+Every winter, thousands of 4x4s drive into the dunes around Tal Moreeb for the Liwa International Festival. Most drivers navigate by eye or with an arrow GPS that points straight at the destination. That straight line crosses steep slip faces, where vehicles roll over, and soft sabkha, where they get stuck. Each driver also cuts a fresh track. Off-road driving compacts desert soil and destroys the plants and the wildlife shelter that grow in it.
+
+Darb plans the route before you drive. It works like a robot's path planner: it builds a cost map of the terrain from free satellite data, then searches for the cheapest route with A*. The route:
+
+- stays under your vehicle's safe slope limit (no slip faces)
+- avoids soft sabkha and vegetation
+- reuses existing tracks, so many drivers share one scar instead of cutting many
+
+## First result: Tal Moreeb (Check-in 2)
+
+![Darb route vs straight line at Tal Moreeb](outputs/darb_map.png)
+
+From the festival grounds to a camp area 8 km north-west, for an SUV (22° slope limit), on Sentinel-2 imagery from 6 December 2026:
+
+| | Straight line (arrow GPS) | Darb route |
+|---|---|---|
+| Length | 8.35 km | 9.95 km (+19%) |
+| Steepest slope crossed | 30.7° | 21.8° |
+| Cells over the 22° slope limit | 8 | **0** |
+| Sabkha cells crossed | 25 | **1** |
+| On existing tracks | 17.5% | **54.3%** |
+
+Files: [`outputs/comparison.json`](outputs/comparison.json), [`outputs/routes.geojson`](outputs/routes.geojson), and [`outputs/darb_route.gpx`](outputs/darb_route.gpx), which you can load into Ardhi or any GPS app.
+
+## Run it
+
+```bash
+uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python darb.py fetch          # downloads the elevation, satellite and track data for the area once
+.venv/bin/python darb.py plan 22.976,53.781 23.033,53.737 --vehicle suv
+.venv/bin/python test_darb.py           # self-check on a synthetic map
+```
+
+Vehicles: `suv` (22°), `pickup` (20°), `buggy` (28°).
+
+## How it works
+
+| Layer | Source | Used as |
+|---|---|---|
+| Slope | Copernicus GLO-30 elevation (30 m) | Cost rises with slope; above the vehicle limit is a no-go |
+| Sabkha | Sentinel-2 L2A (blue/red ratio) | Higher cost (soft ground) |
+| Vegetation | Sentinel-2 L2A (NDVI above the sand baseline) | High cost |
+| Existing tracks | OpenStreetMap | Discounted cost, so traffic is consolidated |
+
+The route search is minimum-cost path finding over the 30 m grid (`skimage.graph.route_through_array`).
+
+## Known limits (being worked on)
+
+- **30 m elevation** shows the big Liwa slip faces clearly but not small ones. Darb plans a safe corridor; it does not replace driving judgment. **Not for navigation.**
+- **Vegetation proxy:** sparse desert shrubs are faint at 10–30 m. We will check the layer against geotagged photos taken in Liwa.
+- **Slope is direction-blind:** climbing and descending are scored the same. Direction-aware Hybrid A* is planned.
+- The map covers the Tal Moreeb area only for now.
+
+## What already exists
+
+- **Ardhi** (Land Rover MENA), **Desert Maps**, **Arrow GPS**: offline maps, GPX tracks or a direction arrow. None of them plans a route around slope, sabkha or vegetation.
+- **Robot and rover path planners** (for example ROS 2 Nav2 costmaps): the same method, built for robots, not for desert drivers.
+- *Off the Grid, On the Map* (Zayed University): a design study on off-road safety platforms in the UAE, which notes the lack of environmental localisation in current tools.
+
+## Data and credits
+
+- Elevation: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.
+- Imagery: contains modified Copernicus Sentinel data 2026, via Earth Search (Element 84).
+- Tracks: © OpenStreetMap contributors, ODbL.
+
+## AI tools used
+
+- Claude (Anthropic): research, code and documentation drafting, reviewed by the team.
