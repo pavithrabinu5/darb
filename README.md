@@ -70,4 +70,4 @@ The route search is minimum-cost path finding over the 30 m grid (`skimage.graph
 
 ## AI tools used
 
-- Claude (Anthropic): research, and documentation drafting, reviewed by the team.
+- Claude (Anthropic): research and documentation drafting, reviewed by the team.
