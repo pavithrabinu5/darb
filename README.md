@@ -3,6 +3,8 @@
 **Safe, low-impact 4x4 routes through the Liwa dunes.**
 Tatweer Hackathon Edition 2 · Track 1: Environment · Al Dhafra
 
+**Map page: https://pavithrabinu5.github.io/darb/**
+
 Every winter, thousands of 4x4s drive into the dunes around Tal Moreeb for the Liwa International Festival. Most drivers navigate by eye or with an arrow GPS that points straight at the destination. That straight line crosses steep slip faces, where vehicles roll over, and soft sabkha, where they get stuck. Each driver also cuts a fresh track. Off-road driving compacts desert soil and destroys the plants and the wildlife shelter that grow in it.
 
 Darb plans the route before you drive. It works like a robot's path planner: it builds a cost map of the terrain from free satellite data, then searches for the cheapest route with A*. The route:
@@ -31,7 +33,7 @@ Files: [`outputs/comparison.json`](outputs/comparison.json), [`outputs/routes.ge
 
 ## Try the map page
 
-Open [`docs/index.html`](docs/index.html) through any web server (for example `python3 -m http.server --directory docs`). Pick a vehicle, tap a start and a destination (or start from your location), and Darb draws its route next to the straight line, with the comparison and a GPX download. The planner runs in the phone's browser, and after the first visit the page works offline, which matters deep in Liwa where there is no signal.
+**Live: https://pavithrabinu5.github.io/darb/** (open it once with signal; after that it works offline). To run it locally, serve [`docs/`](docs/index.html) with any web server, for example `python3 -m http.server --directory docs`. Pick a vehicle, tap a start and a destination (or start from your location), and Darb draws its route next to the straight line, with the comparison and a GPX download. The planner runs in the phone's browser, and after the first visit the page works offline, which matters deep in Liwa where there is no signal.
 
 ## Run it
 
