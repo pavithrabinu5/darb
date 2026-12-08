@@ -15,3 +15,14 @@ assert.ok(Math.abs(cost - ref.cost) / ref.cost < 1e-6, `cost ${cost} vs python $
 const s = D.stats(L, meta, p, ref.vehicle);
 assert.strictEqual(s.cells_over_slope_limit, 0, JSON.stringify(s));
 console.log("ok", { cost: +cost.toFixed(2), python: +ref.cost.toFixed(2), ms, ...s });
+
+// Sunset at Liwa on 8 Dec 2026 is about 17:36 UAE time (13:36 UTC); the simplified formula must land within 5 minutes.
+const ss = new Date(D.sunset(Date.UTC(2026, 11, 8, 6), 23.0, 53.79));
+const ssMin = ss.getUTCHours() * 60 + ss.getUTCMinutes();
+assert.ok(Math.abs(ssMin - (13 * 60 + 36)) <= 5, `sunset ${ss.toISOString()}`);
+// Profile ends at the route's length; a point on the route is 0 m from it; a fresh-track estimate is reported.
+const pr = D.profile(L, meta, p);
+assert.ok(Math.abs(pr[pr.length - 1].km - s.length_km) < 0.01 && pr.every((x) => x.deg <= meta.vehicles.suv));
+assert.strictEqual(D.distToPath(meta, p, p[10]), 0);
+assert.ok(s.fresh_track_m2 > 0);
+console.log("ok sunset", ss.toISOString().slice(11, 16), "UTC; fresh track", s.fresh_track_m2, "m2");

@@ -69,14 +69,48 @@
 
   function stats(L, meta, path, vehicle) {
     const max = meta.vehicles[vehicle], k = meta.slope_scale;
-    let len = 0, maxS = 0, over = 0, veg = 0, sab = 0, trk = 0;
+    let len = 0, fresh = 0, maxS = 0, over = 0, veg = 0, sab = 0, trk = 0;
     path.forEach(([r, c], n) => {
       const i = r * L.cols + c, s = L.slope[i] / k, f = L.flags[i];
-      if (n) len += Math.hypot(r - path[n - 1][0], c - path[n - 1][1]) * meta.cell_m;
+      const step = n ? Math.hypot(r - path[n - 1][0], c - path[n - 1][1]) * meta.cell_m : 0;
+      len += step; if (!(f & TRACK)) fresh += step;
       maxS = Math.max(maxS, s); over += s > max; veg += !!(f & VEG); sab += !!(f & SABKHA); trk += !!(f & TRACK);
     });
     return { length_km: +(len / 1000).toFixed(2), max_slope_deg: +maxS.toFixed(1), cells_over_slope_limit: over,
-      vegetated_cells: veg, sabkha_cells: sab, on_existing_tracks_pct: +(100 * trk / path.length).toFixed(1) };
+      vegetated_cells: veg, sabkha_cells: sab, on_existing_tracks_pct: +(100 * trk / path.length).toFixed(1),
+      fresh_track_m2: Math.round(fresh * TYRE_BAND_M) };
+  }
+
+  // shortcut: one 2.5 m band for a 4x4's two tyre tracks, a rough guide; measure real track widths to refine it.
+  const TYRE_BAND_M = 2.5;
+
+  // Slope under each cell of a path, against distance travelled: the data behind the profile chart.
+  function profile(L, meta, path) {
+    let km = 0;
+    return path.map(([r, c], n) => {
+      if (n) km += Math.hypot(r - path[n - 1][0], c - path[n - 1][1]) * meta.cell_m / 1000;
+      return { km, deg: L.slope[r * L.cols + c] / meta.slope_scale };
+    });
+  }
+
+  // Ground distance in metres from a cell to the closest cell of a path (columns are narrower than rows).
+  function distToPath(meta, path, [r, c]) {
+    let best = Infinity;
+    for (const [pr, pc] of path) best = Math.min(best, Math.hypot(pr - r, (pc - c) * meta.lat_scale));
+    return best * meta.cell_m;
+  }
+
+  // Sunset (ms since epoch) on the local day of `ms`, at lat/lon. NOAA's simplified solar equations, good to a few minutes.
+  function sunset(ms, lat, lon) {
+    const local = new Date(ms + lon / 15 * 36e5), y = local.getUTCFullYear();
+    const day0 = Date.UTC(y, local.getUTCMonth(), local.getUTCDate());
+    const g = 2 * Math.PI / 365 * ((day0 - Date.UTC(y, 0, 1)) / 864e5 + 0.5);
+    const eqt = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g)
+      + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    const phi = lat * Math.PI / 180, rad = Math.PI / 180;
+    const ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(phi) * Math.cos(decl)) - Math.tan(phi) * Math.tan(decl)) / rad;
+    return day0 + (720 - 4 * (lon - ha) - eqt) * 6e4;
   }
 
   class Heap { // binary min-heap of (index, priority)
@@ -103,6 +137,6 @@
     }
   }
 
-  const api = { layers, costMap, route, straight, stats, SABKHA, VEG, TRACK };
+  const api = { layers, costMap, route, straight, stats, profile, distToPath, sunset, SABKHA, VEG, TRACK };
   if (typeof module !== "undefined") module.exports = api; else root.Darb = api;
 })(this);

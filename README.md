@@ -35,6 +35,15 @@ Files: [`outputs/comparison.json`](outputs/comparison.json), [`outputs/routes.ge
 
 **Live: https://pavithrabinu5.github.io/darb/** (open it once with signal; after that it works offline). To run it locally, serve [`docs/`](docs/index.html) with any web server, for example `python3 -m http.server --directory docs`. Pick a vehicle, tap a start and a destination (or start from your location), and Darb draws its route next to the straight line, with the comparison and a GPX download. The planner runs in the phone's browser, and after the first visit the page works offline, which matters deep in Liwa where there is no signal.
 
+What else the page does:
+
+- **Arabic and English.** One tap switches the whole page, right to left included.
+- **Slope profile.** A chart of the slope along Darb's route and along the straight line, against the vehicle's limit.
+- **Impact figures.** Too-steep cells and vegetation avoided, and an estimate of fresh tyre track saved (off-track distance × a 2.5 m band).
+- **Sunset warning.** Shows today's sunset at Liwa, and warns when a trip's return time is after dark.
+- **Drive mode.** Follows the phone's GPS on the planned route, warns (with a buzz) when the driver is more than 60 m off route or next to too-steep ground, keeps the screen awake, and records the drive. The recording survives a reload and downloads as GPX, so test drives leave evidence.
+- **Installable.** It can be added to the home screen as an app, with its own icon.
+
 ## Trip check-in (WhatsApp)
 
 Deep in the dunes there is usually no signal, so Darb treats silence as the alarm. Before leaving, the driver files their route, return time and a buddy's WhatsApp number. If they haven't checked in by the return time, Darb messages them. If they still don't reply within 15 minutes, it sends the buddy the planned route, the start and the destination, and tells them to call 999. Numbers are kept only with consent and are deleted 48 hours after the trip. How it works and how to switch it on: [`checkin/README.md`](checkin/README.md).
@@ -82,6 +91,7 @@ The route search is minimum-cost path finding over the 30 m grid (`skimage.graph
 - Elevation: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.
 - Imagery: contains modified Copernicus Sentinel data 2026, via Earth Search (Element 84).
 - Tracks: © OpenStreetMap contributors, ODbL.
+- Logo wordmark: letter outlines from Reem Kufi by Khaled Hosny (aliftype), SIL Open Font License 1.1.
 
 ## AI tools used
 

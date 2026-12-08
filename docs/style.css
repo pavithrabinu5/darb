@@ -1,56 +1,154 @@
 :root {
-  --ink: #1b1b1b; --muted: #5c5c5c; --line: #e3e3e3; --bg: #fff;
-  --route: #1f3bff; --straight: #e8590c; --slope: #d62728; --sabkha: #8fbcd9; --veg: #2b9a3e;
+  --ink: #17130e; --sand: #f0dcb4; --dune: #d39a5a; --paper: #fffcf6; --line: #e6ddcd; --muted: #5f574c;
+  --route: #1f3bff; --route-hi: #3d5cff; --straight: #e8590c; --slope: #d62728; --sabkha: #8fbcd9; --veg: #2b9a3e;
+  --good: #0b7a2a; --warn: #b3261e;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "SF Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: var(--ink); background: var(--bg);
-  display: grid; grid-template-rows: auto 1fr auto; height: 100dvh;
+  font: 15px/1.45 var(--font); color: var(--ink); background: var(--paper);
+  display: grid; grid-template-rows: auto 1fr auto; grid-template-areas: "head" "map" "panel"; height: 100dvh;
 }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Brand lockup: mark, then درب | DARB. The Arabic word leads in both languages. */
+.lockup { display: inline-flex; align-items: center; gap: 10px; direction: ltr; color: #fff; }
+.lockup .w-ar { height: 24px; width: auto; }
+.lockup .w-en { height: 13px; width: auto; }
+.lockup .rule { width: 1px; align-self: stretch; margin: 4px 0; background: rgb(255 255 255 / 0.35); }
+
 header {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top));
+  grid-area: head; display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top));
   background: var(--ink); color: #fff;
 }
-h1 { margin: 0; font-size: 18px; font-weight: 650; }
-header p { margin: 2px 0 0; font-size: 13px; color: #cfcfcf; }
-.vehicle { display: flex; flex-direction: column; font-size: 12px; color: #cfcfcf; gap: 2px; }
-select { font: inherit; font-size: 15px; min-height: 40px; padding: 0 8px; border-radius: 8px; border: 0; }
-#map { min-height: 0; background: #d8c3a5; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px; }
+.brand .mark { width: 34px; height: 34px; flex: none; }
+.tagline { margin: 0; font-size: 13px; color: rgb(255 255 255 / 0.72); flex: 1; min-width: 0; }
+.controls { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.chip {
+  min-height: 44px; padding: 0 12px; border-radius: 10px; font-weight: 600;
+  background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 0.3);
+}
+select {
+  font: inherit; font-size: 15px; min-height: 44px; padding: 0 8px; border-radius: 10px; border: 0;
+  background: var(--paper); color: var(--ink);
+}
+
+.mapwrap { grid-area: map; position: relative; min-height: 0; }
+#map { position: absolute; inset: 0; background: #d8c3a5; direction: ltr; }
 .hazards { image-rendering: pixelated; }
+
+/* Drive-mode banner: a real layer above the map, so it gets a shadow. */
+#banner {
+  position: absolute; z-index: 1000; inset-inline: 10px; bottom: 10px;
+  display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 14px;
+  background: var(--ink); color: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / 0.28);
+}
+#banner[hidden] { display: none; }
+#banner p { margin: 0; flex: 1; font-weight: 650; }
+#banner[data-state="off"], #banner[data-state="steep"] { background: var(--warn); }
+#banner[data-state="on"] { background: var(--good); }
+#banner button { background: #fff; color: var(--ink); border-color: #fff; border-radius: 10px; }
+
 #panel {
-  padding: 12px 14px; padding-bottom: max(12px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line); max-height: 48dvh; overflow-y: auto;
+  grid-area: panel; padding: 14px 16px; padding-bottom: max(14px, env(safe-area-inset-bottom));
+  background: var(--paper); max-height: 50dvh; overflow-y: auto;
+  box-shadow: 0 -8px 24px rgb(23 19 14 / 0.12); position: relative; z-index: 1;
 }
-#hint { margin: 0 0 10px; font-weight: 600; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 4px 0 4px 8px; border-bottom: 1px solid var(--line); }
-th:first-child, td:first-child { text-align: left; padding-left: 0; color: var(--muted); font-weight: 400; }
+@media (max-width: 899px) { body.driving #panel { max-height: 30dvh; } }
+#hint { margin: 0 0 12px; font-weight: 650; font-size: 16px; text-wrap: pretty; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+
+/* Headline figures: what Darb avoids compared with driving straight. */
+.figures { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0 0 10px; }
+.figures div { display: flex; flex-direction: column; }
+.figures b { font-size: 26px; line-height: 1.1; font-weight: 700; }
+.figures span { font-size: 13px; color: var(--muted); }
+.note { margin: 0 0 12px; font-size: 14px; }
+.note.warn { color: var(--warn); font-weight: 600; }
+
+.profile { margin: 0 0 12px; }
+.profile figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.profile .key { display: inline-flex; gap: 12px; font-weight: 400; color: var(--muted); }
+.profile .key > span { display: inline-flex; align-items: center; gap: 6px; }
+.plot { position: relative; direction: ltr; }
+#profileSvg { display: block; width: 100%; height: 132px; touch-action: pan-y; }
+#profileSvg text { font: 11px var(--font); fill: var(--muted); }
+#profileSvg .halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.tip {
+  position: absolute; top: 0; pointer-events: none; white-space: nowrap; font-size: 12px; line-height: 1.35;
+  background: var(--ink); color: #fff; padding: 6px 8px; border-radius: 8px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 14px; }
+th, td { text-align: end; padding: 5px 0 5px 8px; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: start; padding-inline-start: 0; color: var(--muted); font-weight: 400; }
 th { font-weight: 600; }
-td.good { color: #0b7a2a; font-weight: 600; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+td.good { color: var(--good); font-weight: 650; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 button {
-  font: inherit; font-weight: 600; min-height: 44px; padding: 0 14px; border-radius: 10px;
-  border: 1px solid var(--ink); background: var(--ink); color: #fff;
+  font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 12px;
+  border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer;
+  transition: transform 120ms ease-out;
 }
-button.quiet { background: #fff; color: var(--ink); border-color: var(--line); }
-button:disabled { opacity: 0.4; }
+button.accent { background: var(--route); border-color: var(--route); }
+button.quiet { background: transparent; color: var(--ink); border-color: #cfc4b2; }
+button:disabled { opacity: 0.4; cursor: default; }
 button:active:not(:disabled) { transform: scale(0.96); }
+button[hidden] { display: none; }
+
+#drive, #trip, #active { margin-bottom: 18px; }
+#drive p { margin: 4px 0 10px; }
+#trip label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; margin: 12px 0 0; }
+#trip input[type=time], #trip input[type=tel] {
+  font: inherit; font-size: 16px; min-height: 44px; padding: 0 10px; border: 1px solid #a89d8b; border-radius: 10px; background: #fff;
+}
+#trip input[type=tel] { direction: ltr; text-align: start; }
+#trip label.check { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 400; font-size: 13px; margin-bottom: 12px; }
+#trip label.check input { width: 22px; height: 22px; margin: 0; flex: none; }
+#sunset { margin: 6px 0 0; }
+#sunset.warn { color: var(--warn); font-weight: 600; }
+#active p { margin: 0 0 10px; font-weight: 600; }
+.error { color: var(--warn); font-size: 14px; margin: 8px 0 0; }
+.error:empty { display: none; }
+
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; flex: none; }
 .sw.slope { background: var(--slope); } .sw.sabkha { background: var(--sabkha); } .sw.veg { background: var(--veg); }
 .sw.route { height: 4px; background: var(--route); }
 .sw.line { height: 0; border-top: 3px dashed var(--straight); border-radius: 0; }
-.fine { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
-#trip, #active { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-#trip h2 { font-size: 16px; margin: 0 0 4px; }
-#trip label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; margin: 10px 0; }
-#trip input[type=time], #trip input[type=tel] { font: inherit; font-size: 16px; min-height: 44px; padding: 0 10px; border: 1px solid #bdbdbd; border-radius: 8px; }
-#trip label.check { flex-direction: row; align-items: flex-start; font-weight: 400; font-size: 13px; color: var(--muted); }
-#trip label.check input { width: 22px; height: 22px; margin: 0; flex: none; }
-#active p { margin: 0 0 10px; font-weight: 600; }
-.error { color: #b3261e; font-size: 14px; margin: 8px 0 0; }
-.error:empty { display: none; }
+.fine { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
+
+/* Loader: the route in the mark draws as the terrain and imagery arrive. */
+#loader {
+  position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 24px; background: var(--ink); color: #fff; text-align: center;
+  transition: opacity 240ms ease-out, visibility 0s linear 240ms;
+}
+#loader.done { opacity: 0; visibility: hidden; }
+.loader-mark { width: 88px; height: 88px; }
+#loadRoute { transition: stroke-dashoffset 200ms linear; }
+#loadDot { transition: opacity 160ms ease-out; }
+.lockup-lg .w-ar { height: 40px; }
+.lockup-lg .w-en { height: 20px; }
+.lockup-lg { gap: 14px; }
+.loader-tag { margin: 0; font-size: 13px; color: rgb(255 255 255 / 0.72); }
+.bar { width: min(220px, 60vw); height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.16); overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--route-hi); transition: width 200ms linear; }
+#loadStep { margin: 0; font-size: 13px; color: rgb(255 255 255 / 0.72); min-height: 1.45em; }
+#loader.failed .bar { display: none; }
+#loader.failed #loadStep { color: #fff; max-width: 34ch; }
+
+@media (max-width: 560px) { .tagline { display: none; } .lockup .w-en, .lockup .rule { display: none; } .lockup-lg .w-en, .lockup-lg .rule { display: block; } }
+@media (min-width: 900px) {
+  body { grid-template-columns: 1fr 400px; grid-template-rows: auto 1fr; grid-template-areas: "head head" "map panel"; }
+  #panel { max-height: none; box-shadow: none; border-inline-start: 1px solid var(--line); }
+  #banner { inset-inline-end: auto; max-width: 520px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, #loader { transition: none !important; }
+}
