@@ -32,7 +32,7 @@ curl "localhost:8787/__scheduled?cron=*+*+*+*+*"     # one cron tick; run it aft
 
 You need a free Cloudflare account and a free Twilio account.
 
-1. **Twilio WhatsApp sandbox.** In the Twilio console, open Messaging → Try it out → Send a WhatsApp message. Note the join code. The driver and the buddy each send `join <code>` from WhatsApp to +1 415 523 8886, **on the day of the trip**. The sandbox only reaches numbers that joined, and free-form messages only within 24 hours of a person's last message to it.
+1. **Twilio WhatsApp test sender.** In the Twilio console, open All products → Messaging → Send a WhatsApp message. It shows the sender number and join code (for a new trial account: `join twilio-trial` to +1 737 221 2163); put that number in `TWILIO_FROM` in `wrangler.toml`. Each tester sends the join message from WhatsApp **on the day of the trip**. It only reaches numbers that joined, and free-form messages only within 24 hours of a person's last message to it. A trial account reaches only one verified number at a time, so in a trial test only one of driver and buddy gets messages; sends to the other fail and are logged.
 2. **Deploy the Worker:**
    ```bash
    cd checkin && npm install

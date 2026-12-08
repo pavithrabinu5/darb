@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   // Trip check-in service (checkin/worker.js). Empty hides check-in; ?api= overrides it for testing.
-  const CHECKIN_API = params.get("api") || "";
+  const CHECKIN_API = params.get("api") || "https://darb-checkin.pavithrabinu115.workers.dev";
   const OFF_ROUTE_M = 60; // two grid cells: further than this from the planned line counts as off route
   const LIWA = [23.0, 53.79];
   const C = { route: "#5c9cff", straight: "#ff5a36", ivory: "#efe8de", night: "#0e0d0c", solid: "#1a1816" };

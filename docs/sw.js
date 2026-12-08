@@ -1,6 +1,6 @@
 // Offline support: cache the whole page and its data on first visit, serve from cache after that.
 // Bump VERSION whenever any file below changes, so phones fetch the new copy.
-const VERSION = "darb-v4";
+const VERSION = "darb-v5";
 const FILES = ["./", "index.html", "style.css", "app.js", "planner.js", "vendor/leaflet.js", "vendor/leaflet.css",
   "data/meta.json", "data/grid.bin", "data/basemap.jpg",
   "manifest.webmanifest", "icons/mark.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "fonts/alexandria.woff2"];
