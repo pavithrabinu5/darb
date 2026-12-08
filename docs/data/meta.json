@@ -1,0 +1,43 @@
+{
+ "bounds": [
+  [
+   22.92,
+   53.72
+  ],
+  [
+   23.05,
+   53.86
+  ]
+ ],
+ "rows": 468,
+ "cols": 504,
+ "cell_m": 30.87,
+ "lat_scale": 0.9205048534524404,
+ "slope_scale": 4,
+ "vehicles": {
+  "suv": 22,
+  "pickup": 20,
+  "buggy": 28
+ },
+ "weights": {
+  "slope": 4,
+  "sabkha": 6,
+  "veg": 25,
+  "track_factor": 0.4,
+  "nogo": 10000.0
+ },
+ "scene": "S2C_39QYF_20261206_0_L2A",
+ "scene_date": "20261206",
+ "reference": {
+  "start": [
+   266,
+   219
+  ],
+  "end": [
+   61,
+   61
+  ],
+  "vehicle": "suv",
+  "cost": 250.4528733454287
+ }
+}
