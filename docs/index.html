@@ -34,6 +34,21 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
+    <form id="trip" hidden>
+      <h2>Trip check-in</h2>
+      <p class="fine">If you don't check in by your return time, Darb messages you on WhatsApp, then sends your buddy this route.</p>
+      <label>Back by <input id="due" type="time" required></label>
+      <label>Your WhatsApp number <input id="driver" type="tel" inputmode="tel" autocomplete="tel" placeholder="050 123 4567" required></label>
+      <label>Buddy's WhatsApp number <input id="buddy" type="tel" inputmode="tel" placeholder="055 987 6543" required></label>
+      <label class="check"><input id="consent" type="checkbox" required>
+        We both agree that Darb keeps these two numbers until 48 hours after the trip, only to send these messages.</label>
+      <button type="submit">Start trip</button>
+      <p id="tripError" class="error" role="alert"></p>
+    </form>
+    <div id="active" hidden>
+      <p id="activeText"></p>
+      <button id="back" type="button">I'm back safe</button>
+    </div>
     <div class="actions">
       <button id="locate" type="button">Start from my location</button>
       <button id="gpx" type="button" disabled>Download GPX</button>

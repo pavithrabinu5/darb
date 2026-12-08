@@ -3,6 +3,9 @@
   const LF = window.L; // Leaflet; the name L is used below for the map layers
   const $ = (id) => document.getElementById(id);
   const hint = (t) => ($("hint").textContent = t);
+  const params = new URLSearchParams(location.search);
+  // Trip check-in service (checkin/worker.js). Empty hides the trip form; ?api= overrides it for testing.
+  const CHECKIN_API = params.get("api") || "";
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
@@ -63,7 +66,7 @@
     LF.polyline(path.map(toLatLng), { color: "#fff", weight: 7, opacity: 0.9 }).addTo(marks);
     LF.polyline(path.map(toLatLng), { color: "#1f3bff", weight: 4 }).addTo(marks);
     const a = Darb.stats(L, meta, line, vehicle), b = Darb.stats(L, meta, path, vehicle);
-    result = { path, vehicle };
+    result = { path, vehicle, start: toLatLng(start), end: toLatLng(end) };
 
     const row = (label, x, y, better) =>
       `<tr><td>${label}</td><td>${x}</td><td class="${better ? "good" : ""}">${y}</td></tr>`;
@@ -78,7 +81,53 @@
     $("gpx").disabled = false;
     hint(b.cells_over_slope_limit ? "No route avoids every steep slope here. Try another destination or vehicle."
       : "Route ready. Tap the map again to plan a new one.");
+    showTrip();
   }
+
+  // Trip check-in: file the route with a return time; the service messages the driver, then the buddy, if overdue.
+  const TRIP_KEY = "darb-trip";
+  const activeTrip = () => JSON.parse(localStorage.getItem(TRIP_KEY) || "null");
+  const uaeTime = (ms) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  function showTrip() {
+    const t = activeTrip();
+    $("active").hidden = !t;
+    if (t) $("activeText").textContent = `Trip filed. If you haven't checked in by ${uaeTime(t.due_at)}, ` +
+      "Darb messages you on WhatsApp, then alerts your buddy.";
+    $("trip").hidden = !!t || !CHECKIN_API || !result;
+  }
+
+  $("trip").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const [h, m] = $("due").value.split(":").map(Number), due = new Date();
+    due.setHours(h, m, 0, 0);
+    if (due <= new Date()) due.setDate(due.getDate() + 1); // a time earlier than now means tomorrow
+    $("tripError").textContent = "";
+    try {
+      const res = await fetch(`${CHECKIN_API}/trips`, { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ driver: $("driver").value, buddy: $("buddy").value, due: due.toISOString(),
+          consent: $("consent").checked, vehicle: result.vehicle, start: result.start, end: result.end }) });
+      const out = await res.json();
+      if (!res.ok) return ($("tripError").textContent = out.error || "Could not file the trip.");
+      localStorage.setItem(TRIP_KEY, JSON.stringify(out));
+      showTrip();
+    } catch (e) {
+      $("tripError").textContent = "No connection. File your trip before you leave signal.";
+    }
+  });
+
+  $("back").addEventListener("click", async () => {
+    const t = activeTrip();
+    try {
+      const res = await fetch(`${CHECKIN_API}/trips/${t.id}/close`, { method: "POST",
+        headers: { "content-type": "application/json" }, body: JSON.stringify({ token: t.token }) });
+      if (!res.ok && res.status !== 404) throw new Error(res.status);
+      localStorage.removeItem(TRIP_KEY);
+      showTrip();
+      hint("Welcome back. Your trip is closed.");
+    } catch (e) {
+      $("activeText").textContent = "No connection yet. You can also reply OK to Darb on WhatsApp.";
+    }
+  });
 
   map.on("click", (ev) => {
     const cell = toCell(ev.latlng);
@@ -115,6 +164,14 @@
     a.click(); URL.revokeObjectURL(a.href);
   });
 
+  // A shared link (?s=lat,lon&e=lat,lon&v=suv), as sent to a buddy, reopens the same planned route.
+  const pt = (k) => (params.get(k) || "").split(",").map(Number);
+  if (params.has("s") && params.has("e")) {
+    const s = toCell({ lat: pt("s")[0], lng: pt("s")[1] }), e = toCell({ lat: pt("e")[0], lng: pt("e")[1] });
+    if (meta.vehicles[params.get("v")]) $("vehicle").value = params.get("v");
+    if (inside(s) && inside(e)) { start = s; end = e; }
+  }
   drawHazards();
   plan();
+  showTrip();
 })();
