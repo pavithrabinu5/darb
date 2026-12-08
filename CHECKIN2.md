@@ -2,9 +2,9 @@
 
 Paste into the dashboard at tatweerhackathon.com/dashboard by 10 December, 23:59 UAE time.
 
-**GitHub repository:** REPO_URL
+**GitHub repository:** https://github.com/pavithrabinu5/darb
 
-**First piece of work:** REPO_URL#first-result-tal-moreeb-check-in-2
+**First piece of work:** https://github.com/pavithrabinu5/darb#first-result-tal-moreeb-check-in-2
 (A working route planner on real satellite data for Tal Moreeb, with a map and a before/after comparison.)
 
 ## Plan
