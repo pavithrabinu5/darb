@@ -3,138 +3,149 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#17130e">
+  <meta name="theme-color" content="#0e0d0c">
   <meta name="description" content="Darb plans safer, lower-impact 4x4 routes through the Tal Moreeb dunes, offline.">
   <title>Darb درب: dune route planner for Liwa</title>
   <link rel="icon" href="icons/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="mark" viewBox="0 0 64 64"><clipPath id="mark-r"><rect width="64" height="64" rx="15"/></clipPath><g clip-path="url(#mark-r)"><rect width="64" height="64" fill="#17130e"/>
-    <path d="M-2 40 C8 34 16 26 25 22 C28 26 31 32 35 35 C41 30 48 21 55 17 C58 24 62 32 66 36 V66 H-2Z" fill="#d39a5a"/>
-    <path d="M-2 52 C10 49 20 44 30 41 C34 46 40 50 46 50 C54 49 60 46 66 46 V66 H-2Z" fill="#f0dcb4"/>
-    <path d="M8 58 C15 53 21 50 28 47 C33 45 33 39 35 36" fill="none" stroke="#3d5cff" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="35.5" cy="34" r="4.4" fill="#3d5cff"/></g></symbol>
-    <symbol id="word-ar" viewBox="0 -470 2045 690"><path fill="currentColor" d="M0 0 84 -140H660V0ZM580 0V-140H660V-309L800 -340V-23Q800 -11 790.0 -6.0Q780 -1 770.0 -0.5Q760 0 760 0ZM385 208Q361 208 344.0 191.0Q327 174 327 150Q327 126 344.0 109.0Q361 92 385 92Q409 92 426.0 109.0Q443 126 443 150Q443 174 426.0 191.0Q409 208 385 208ZM870 150Q914 162 942.5 159.0Q971 156 987.0 142.0Q1003 128 1009.0 106.5Q1015 85 1015 60V-309L1155 -340V60Q1155 113 1132.5 146.5Q1110 180 1074.0 195.5Q1038 211 998.5 210.0Q959 209 924.5 193.5Q890 178 870 150ZM1225 0 1309 -140H1905Q1906 -167 1888.5 -183.5Q1871 -200 1815 -200H1335L1491 -460L1501 -453L1449 -340H1815Q1889 -340 1934.0 -319.0Q1979 -298 2002.5 -263.0Q2026 -228 2035.0 -186.0Q2044 -144 2044.5 -101.5Q2045 -59 2045 -23Q2045 -11 2035.0 -6.0Q2025 -1 2015.0 -0.5Q2005 0 2005 0Z"/></symbol>
-    <symbol id="word-en" viewBox="0 -775 2636 785"><path fill="currentColor" d="M0 0V-736H220Q331 -736 409.0 -703.0Q487 -670 534.5 -615.0Q582 -560 604.0 -492.0Q626 -424 626 -355Q626 -273 596.5 -207.5Q567 -142 516.0 -95.5Q465 -49 398.0 -24.5Q331 0 256 0ZM145 -140H231Q305 -140 360.0 -165.5Q415 -191 445.5 -241.0Q476 -291 476 -365Q476 -437 452.5 -482.5Q429 -528 394.5 -553.0Q360 -578 324.0 -587.5Q288 -597 263 -597H145ZM716 0 1048 -765H1056L1388 0H1220L1008 -538L1113 -610L859 0ZM943 -266H1164L1215 -144H898ZM1701 -736Q1794 -736 1858.0 -705.5Q1922 -675 1955.5 -619.5Q1989 -564 1989 -488Q1989 -443 1975.5 -398.0Q1962 -353 1931.5 -316.0Q1901 -279 1851.0 -256.5Q1801 -234 1727 -234H1623V0H1478V-736ZM1726 -374Q1770 -374 1794.5 -392.5Q1819 -411 1829.0 -436.5Q1839 -462 1839 -483Q1839 -495 1835.5 -513.5Q1832 -532 1821.0 -551.0Q1810 -570 1787.5 -583.0Q1765 -596 1727 -596H1623V-374ZM1862 -284 2044 0H1875L1689 -280ZM2350 -736Q2465 -736 2533.0 -689.5Q2601 -643 2601 -551Q2601 -483 2567.5 -437.5Q2534 -392 2476.5 -369.5Q2419 -347 2345 -347L2322 -425Q2413 -425 2483.5 -400.0Q2554 -375 2595.0 -328.5Q2636 -282 2636 -217Q2636 -157 2614.5 -115.5Q2593 -74 2556.5 -48.5Q2520 -23 2474.0 -11.5Q2428 0 2379 0H2134V-736ZM2367 -435Q2410 -435 2430.5 -461.0Q2451 -487 2451 -520Q2451 -558 2425.5 -577.0Q2400 -596 2357 -596H2279V-435ZM2372 -135Q2420 -135 2453.0 -154.5Q2486 -174 2486 -217Q2486 -249 2468.0 -265.5Q2450 -282 2421.5 -288.5Q2393 -295 2362 -295H2279V-135Z"/></symbol>
+    <symbol id="mark" viewBox="0 0 64 64"><path d="M14 40 C22 40 24 24 32 24 C40 24 42 40 50 40" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"/><circle cx="14" cy="40" r="5.6" fill="currentColor"/><circle cx="50" cy="40" r="5.6" fill="currentColor"/></symbol>
+    <symbol id="word-ar" viewBox="50 -563 1822 850"><path fill="currentColor" d="M367.4814453125 0.0Q286.0146484375 0.0 225.8955078125 -23.34765625Q165.7763671875 -46.6953125 126.77392578125 -86.69775390625Q87.771484375 -126.7001953125 68.8857421875 -177.62646484375Q50.0 -228.552734375 50.0 -284.171875Q50.0 -335.8671875 65.3857421875 -388.0244140625Q80.771484375 -440.181640625 111.0810546875 -486.876953125L224.10546875 -436.01953125Q206.4150390625 -400.1767578125 197.876953125 -367.4482421875Q189.3388671875 -334.7197265625 189.3388671875 -305.5673828125Q189.3388671875 -261.9580078125 208.5673828125 -230.46044921875Q227.7958984375 -198.962890625 266.86962890625 -182.38671875Q305.943359375 -165.810546875 364.7099609375 -165.810546875H771.8056640625V-507.4052734375H915.3017578125V0.0ZM482.8818359375 287.8623046875Q446.5673828125 287.8623046875 422.67919921875 264.205078125Q398.791015625 240.5478515625 398.791015625 204.2333984375Q398.791015625 167.380859375 422.67919921875 143.76171875Q446.5673828125 120.142578125 482.8818359375 120.142578125Q519.734375 120.142578125 543.353515625 143.76171875Q566.97265625 167.380859375 566.97265625 204.2333984375Q566.97265625 240.5478515625 543.353515625 264.205078125Q519.734375 287.8623046875 482.8818359375 287.8623046875ZM981.0 121.2802734375Q1031.3095703125 120.4326171875 1060.07861328125 110.16357421875Q1088.84765625 99.89453125 1100.923828125 78.58984375Q1113.0 57.28515625 1113.0 25.2138671875V-507.4052734375H1256.49609375V25.2138671875Q1256.49609375 101.6044921875 1226.10791015625 157.533203125Q1195.7197265625 213.4619140625 1140.3671875 244.77392578125Q1085.0146484375 276.0859375 1007.8525390625 279.3955078125ZM1728.8330078125 0.0Q1727.8330078125 -106.5380859375 1691.98779296875 -189.38330078125Q1656.142578125 -272.228515625 1588.33544921875 -327.7666015625Q1520.5283203125 -383.3046875 1424.06640625 -406.228515625L1455.380859375 -562.572265625Q1583.0810546875 -533.2626953125 1676.009765625 -454.98876953125Q1768.9384765625 -376.71484375 1820.1337890625 -260.66943359375Q1871.3291015625 -144.6240234375 1872.3291015625 0.0ZM1347.380859375 0.0V-165.810546875H1826.3857421875V0.0Z"/></symbol>
+    <symbol id="word-en" viewBox="106 -700 3922 700"><path fill="currentColor" d="M388.333984375 -699.611083984375Q465.389404296875 -699.611083984375 531.00048828125 -673.22216796875Q596.611572265625 -646.833251953125 645.3060302734375 -599.2498779296875Q694.00048828125 -551.66650390625 721.389404296875 -487.8609619140625Q748.7783203125 -424.055419921875 748.7783203125 -349.611083984375Q748.7783203125 -275.166748046875 721.389404296875 -211.8612060546875Q694.00048828125 -148.5556640625 645.00048828125 -100.666748046875Q596.00048828125 -52.77783203125 529.7783203125 -26.388916015625Q463.55615234375 0.0 386.500732421875 0.0H106.0009765625V-699.611083984375ZM390.167236328125 -69.497802734375Q448.556640625 -69.497802734375 498.8626708984375 -90.4146728515625Q549.168701171875 -111.33154296875 587.113525390625 -149.49853515625Q625.058349609375 -187.66552734375 646.669677734375 -238.6103515625Q668.281005859375 -289.55517578125 668.281005859375 -349.0Q668.281005859375 -409.055908203125 646.3641357421875 -460.1951904296875Q624.447265625 -511.33447265625 586.1968994140625 -549.8070068359375Q547.946533203125 -588.279541015625 497.0294189453125 -609.1964111328125Q446.1123046875 -630.11328125 387.11181640625 -630.11328125H185.88720703125V-69.497802734375ZM1486.7783203125 -699.611083984375H1569.275634765625L1882.276123046875 0.0H1796.33447265625L1525.88818359375 -617.947021484375L1257.99755859375 0.0H1173.500244140625ZM1312.33251953125 -250.721435546875H1737.166259765625V-181.834716796875H1312.33251953125ZM2638.721923828125 -699.611083984375Q2770.929175843584 -699.611083984375 2842.908679718667 -638.2345283572413Q2914.88818359375 -576.8579727301077 2914.88818359375 -465.88916015625Q2914.88818359375 -351.02235504518075 2842.908679718667 -287.2615437335279Q2770.929175843584 -223.500732421875 2638.721923828125 -223.500732421875H2452.88720703125V0.0H2373.0009765625V-699.611083984375ZM2638.721923828125 -292.99853515625Q2733.990566119026 -292.99853515625 2786.329511575138 -336.27685546875Q2838.66845703125 -379.55517578125 2838.66845703125 -464.055908203125Q2838.66845703125 -545.945556640625 2786.329511575138 -588.0294189453125Q2733.990566119026 -630.11328125 2638.721923828125 -630.11328125H2452.88720703125V-292.99853515625ZM2663.33447265625 -257.055419921875H2743.943115234375L2922.22119140625 0.0H2830.613037109375ZM3771.055908203125 -699.611083984375Q3842.111328125 -699.611083984375 3892.666748046875 -678.8055419921875Q3943.22216796875 -658.0 3970.3609619140625 -619.1944580078125Q3997.499755859375 -580.388916015625 3997.499755859375 -525.388916015625Q3997.499755859375 -463.66650390625 3963.3330078125 -421.4720458984375Q3929.166259765625 -379.277587890625 3868.666015625 -367.055419921875Q3943.721923828125 -355.833251953125 3986.055419921875 -309.0277099609375Q4028.388916015625 -262.22216796875 4028.388916015625 -190.055419921875Q4028.388916015625 -130.4443359375 3997.9722900390625 -87.833251953125Q3967.5556640625 -45.22216796875 3911.1390380859375 -22.611083984375Q3854.722412109375 0.0 3775.33349609375 0.0H3476.0009765625V-699.611083984375ZM3767.389404296875 -394.610107421875Q3837.390380859375 -394.610107421875 3876.5853271484375 -425.94384765625Q3915.7802734375 -457.277587890625 3915.7802734375 -513.7783203125Q3915.7802734375 -569.66796875 3876.5853271484375 -600.1961669921875Q3837.390380859375 -630.724365234375 3767.389404296875 -630.11328125H3555.88720703125V-394.610107421875ZM3767.389404296875 -69.497802734375Q3852.3349609375 -68.88671875 3899.6966552734375 -102.8038330078125Q3947.058349609375 -136.720947265625 3947.058349609375 -198.99951171875Q3947.058349609375 -259.055908203125 3899.6966552734375 -292.5841064453125Q3852.3349609375 -326.1123046875 3767.389404296875 -325.501220703125H3555.88720703125V-69.497802734375Z"/></symbol>
   </svg>
 
   <div id="loader" role="status" aria-live="polite">
-    <svg class="loader-mark" viewBox="0 0 64 64" aria-hidden="true">
-      <clipPath id="lm-r"><rect width="64" height="64" rx="15"/></clipPath>
-      <g clip-path="url(#lm-r)">
-        <rect width="64" height="64" fill="#2b241c"/>
-        <path d="M-2 40 C8 34 16 26 25 22 C28 26 31 32 35 35 C41 30 48 21 55 17 C58 24 62 32 66 36 V66 H-2Z" fill="#d39a5a"/>
-        <path d="M-2 52 C10 49 20 44 30 41 C34 46 40 50 46 50 C54 49 60 46 66 46 V66 H-2Z" fill="#f0dcb4"/>
-        <path d="M8 58 C15 53 21 50 28 47 C33 45 33 39 35 36" fill="none" stroke="#17130e" stroke-opacity=".18" stroke-width="4" stroke-linecap="round"/>
-        <path id="loadRoute" d="M8 58 C15 53 21 50 28 47 C33 45 33 39 35 36" pathLength="1" fill="none" stroke="#3d5cff" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>
-        <circle id="loadDot" cx="35.5" cy="34" r="4.4" fill="#3d5cff" opacity="0"/>
-      </g>
-    </svg>
-    <div class="lockup lockup-lg" role="img" aria-label="Darb درب">
-      <svg class="w-ar" viewBox="0 0 2045 690"><use href="#word-ar" width="2045" height="690"/></svg>
-      <span class="rule"></span>
-      <svg class="w-en" viewBox="0 0 2636 785"><use href="#word-en" width="2636" height="785"/></svg>
+    <div class="loader-brand">
+      <svg class="loader-mark rise" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M14 40 C22 40 24 24 32 24 C40 24 42 40 50 40" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="4.6" stroke-linecap="round"/>
+        <path id="loadRoute" d="M14 40 C22 40 24 24 32 24 C40 24 42 40 50 40" pathLength="1" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+        <circle cx="14" cy="40" r="5.6" fill="currentColor"/>
+        <circle id="loadDot" cx="50" cy="40" r="5.6" fill="currentColor" opacity=".18"/>
+      </svg>
+      <svg class="loader-ar rise" style="--d:120ms" viewBox="0 0 1822 850" role="img" aria-label="درب"><use href="#word-ar" width="1822" height="850"/></svg>
+      <svg class="loader-en rise" style="--d:240ms" viewBox="0 0 3922 700" role="img" aria-label="Darb"><use href="#word-en" width="3922" height="700"/></svg>
+      <p class="loader-tag rise" style="--d:360ms" data-i18n="tagline">Safer, lower-impact dune routes · Tal Moreeb, Liwa</p>
     </div>
-    <p class="loader-tag" data-i18n="tagline">Safer, lower-impact dune routes · Tal Moreeb, Liwa</p>
-    <div class="bar" aria-hidden="true"><i id="loadBar"></i></div>
-    <p id="loadStep" data-i18n="loading">Loading terrain and imagery</p>
+    <p class="label loader-step" id="loadStep" data-i18n="loading">Loading terrain</p>
+    <p class="loader-pct" id="loadPct" aria-hidden="true">0</p>
+    <div class="loader-bar" aria-hidden="true"><i id="loadBar"></i></div>
   </div>
 
-  <header>
+  <main id="map" aria-label="Map of the Tal Moreeb area"></main>
+
+  <header class="topbar glass">
     <a class="brand" href="./" aria-label="Darb درب">
-      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark" width="64" height="64"/></svg>
-      <span class="lockup" aria-hidden="true">
-        <svg class="w-ar" viewBox="0 0 2045 690"><use href="#word-ar" width="2045" height="690"/></svg>
-        <span class="rule"></span>
-        <svg class="w-en" viewBox="0 0 2636 785"><use href="#word-en" width="2636" height="785"/></svg>
-      </span>
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark" width="64" height="64"/></svg>
+      <svg class="brand-ar" viewBox="0 0 1822 850" aria-hidden="true"><use href="#word-ar" width="1822" height="850"/></svg>
+      <span class="brand-rule" aria-hidden="true"></span>
+      <svg class="brand-en" viewBox="0 0 3922 700" aria-hidden="true"><use href="#word-en" width="3922" height="700"/></svg>
     </a>
-    <p class="tagline" data-i18n="tagline">Safer, lower-impact dune routes · Tal Moreeb, Liwa</p>
-    <div class="controls">
-      <button id="lang" class="chip" type="button" lang="ar" aria-label="Switch language">عربي</button>
-      <label class="vehicle">
-        <span class="sr" data-i18n="vehicle">Vehicle</span>
-        <select id="vehicle">
-          <option value="suv" data-i18n="suv">SUV (22°)</option>
-          <option value="pickup" data-i18n="pickup">Pickup (20°)</option>
-          <option value="buggy" data-i18n="buggy">Buggy (28°)</option>
-        </select>
-      </label>
-    </div>
+    <button id="lang" class="chip" type="button" lang="ar">عربي</button>
   </header>
 
-  <main class="mapwrap">
-    <div id="map" aria-label="Map of the Tal Moreeb area"></div>
-    <div id="banner" role="status" hidden>
-      <p id="bannerText"></p>
-      <button id="stopDrive" type="button" data-i18n="stopDrive">Stop</button>
-    </div>
-  </main>
+  <section id="sheet" class="glass" aria-live="polite">
+    <button id="handle" class="handle" type="button" aria-expanded="true"><span class="sr" data-i18n="toggleSheet">Show or hide the panel</span></button>
 
-  <section id="panel" aria-live="polite">
-    <p id="hint"></p>
+    <ol class="steps" aria-label="Steps">
+      <li id="stStart"><i></i><span data-i18n="stStart">Start</span></li>
+      <li id="stEnd"><i></i><span data-i18n="stEnd">Destination</span></li>
+      <li id="stRoute"><i></i><span data-i18n="stRoute">Route</span></li>
+    </ol>
 
-    <div id="result" hidden>
-      <div class="figures" id="figures"></div>
-      <p id="sunNote" class="note"></p>
-      <figure class="profile">
-        <figcaption>
-          <span data-i18n="profileTitle">Slope along the route</span>
-          <span class="key"><span><i class="sw route"></i><span data-i18n="darb">Darb</span></span>
-            <span><i class="sw line"></i><span data-i18n="straight">Straight line</span></span></span>
-        </figcaption>
-        <div class="plot"><svg id="profileSvg" role="img"></svg><div id="tip" class="tip" hidden></div></div>
-      </figure>
-      <table>
-        <thead><tr><th></th><th data-i18n="straight">Straight line</th><th data-i18n="darb">Darb</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
+    <div id="activeTrip" class="trip-chip" hidden>
+      <p id="activeText"></p>
+      <button id="back" type="button" class="small" data-i18n="back">I'm back safe</button>
     </div>
 
-    <div class="actions">
-      <button id="driveBtn" class="accent" type="button" hidden data-i18n="drive">Drive this route</button>
-      <button id="locate" type="button" data-i18n="locate">Start from my location</button>
-      <button id="gpx" type="button" class="quiet" disabled data-i18n="gpx">Download GPX</button>
-      <button id="clear" type="button" class="quiet" data-i18n="clear">Clear</button>
+    <!-- Choosing points -->
+    <div id="vPick" class="view">
+      <h1 id="title"></h1>
+      <p id="sub" class="sub"></p>
+      <div class="row">
+        <button id="locate" type="button" class="primary" data-i18n="locate">Use my location</button>
+        <button id="restart" type="button" class="ghost" hidden data-i18n="restart">Start over</button>
+      </div>
+      <p class="label" data-i18n="vehicle">Vehicle</p>
+      <div class="chips" id="vehicles" role="group">
+        <button type="button" data-v="suv"><b data-i18n="suv">SUV</b><span>22°</span></button>
+        <button type="button" data-v="pickup"><b data-i18n="pickup">Pickup</b><span>20°</span></button>
+        <button type="button" data-v="buggy"><b data-i18n="buggy">Buggy</b><span>28°</span></button>
+      </div>
+      <div class="legend">
+        <span><i class="sw steep"></i><span data-i18n="lgSteep">Too steep</span></span>
+        <span><i class="sw sabkha"></i><span data-i18n="lgSabkha">Sabkha</span></span>
+        <span><i class="sw veg"></i><span data-i18n="lgVeg">Vegetation</span></span>
+      </div>
     </div>
 
-    <div id="drive" hidden>
-      <h2 data-i18n="driveTitle">My drive</h2>
-      <p id="driveStats"></p>
-      <button id="driveGpx" type="button" class="quiet" data-i18n="driveGpx">Download my drive (GPX)</button>
+    <!-- Route ready -->
+    <div id="vRoute" class="view" hidden>
+      <h1 id="rTitle"></h1>
+      <p id="rSub" class="sub"></p>
+      <dl class="stats" id="stats"></dl>
+      <button id="driveBtn" type="button" class="primary wide" data-i18n="drive">Drive this route</button>
+      <div class="row">
+        <button id="tripBtn" type="button" class="ghost" hidden data-i18n="tripBtn">Trip check-in</button>
+        <button id="gpx" type="button" class="ghost" data-i18n="gpx">Download GPX</button>
+        <button id="newRoute" type="button" class="ghost" data-i18n="newRoute">New route</button>
+      </div>
+      <p id="lastDrive" class="sub small-print" hidden><span id="lastDriveText"></span>
+        <button id="driveGpx" type="button" class="link" data-i18n="driveGpx">Download my drive</button></p>
+
+      <details id="details">
+        <summary><span data-i18n="details">Route details</span></summary>
+        <figure class="profile">
+          <figcaption>
+            <span class="label" data-i18n="profileTitle">Slope along the route</span>
+            <span class="key"><span><i class="sw route"></i><span data-i18n="darb">Darb</span></span>
+              <span><i class="sw line"></i><span data-i18n="straight">Straight line</span></span></span>
+          </figcaption>
+          <div class="plot"><svg id="profileSvg" role="img"></svg><div id="tip" class="tip" hidden></div></div>
+        </figure>
+        <table>
+          <thead><tr><th></th><th data-i18n="straight">Straight line</th><th data-i18n="darb">Darb</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="legend">
+          <span><i class="sw route"></i><span data-i18n="darb">Darb</span></span>
+          <span><i class="sw line"></i><span data-i18n="straight">Straight line</span></span>
+          <span><i class="sw steep"></i><span data-i18n="lgSteep">Too steep</span></span>
+          <span><i class="sw sabkha"></i><span data-i18n="lgSabkha">Sabkha</span></span>
+          <span><i class="sw veg"></i><span data-i18n="lgVeg">Vegetation</span></span>
+        </div>
+        <p class="fine"><span data-i18n="disclaimer">A planning aid, not for navigation. 30 m terrain data misses small slip faces: drive with an experienced group.</span>
+          <span id="credits"></span></p>
+      </details>
     </div>
 
-    <form id="trip" hidden>
-      <h2 data-i18n="tripTitle">Trip check-in</h2>
-      <p class="fine" data-i18n="tripWhat">If you don't check in by your return time, Darb messages you on WhatsApp, then sends your buddy this route.</p>
-      <label><span data-i18n="backBy">Back by</span> <input id="due" type="time" required></label>
+    <!-- Driving -->
+    <div id="vDrive" class="view" hidden>
+      <p class="label" data-i18n="driving">Driving</p>
+      <p id="driveStatus" class="status"></p>
+      <p id="driveStats" class="sub"></p>
+      <button id="stopDrive" type="button" class="primary wide" data-i18n="stopDrive">Stop drive</button>
+    </div>
+
+    <!-- Trip check-in -->
+    <form id="vTrip" class="view" hidden>
+      <button id="tripBack" type="button" class="link back" data-i18n="backToRoute">Back to route</button>
+      <h1 data-i18n="tripTitle">Trip check-in</h1>
+      <p class="sub" data-i18n="tripWhat">If you don't check in by your return time, Darb messages you on WhatsApp, then sends your buddy this route.</p>
+      <label><span class="label" data-i18n="backBy">Back by</span><input id="due" type="time" required></label>
       <p id="sunset" class="fine"></p>
-      <label><span data-i18n="yourNumber">Your WhatsApp number</span> <input id="driver" type="tel" inputmode="tel" autocomplete="tel" placeholder="050 123 4567" required></label>
-      <label><span data-i18n="buddyNumber">Buddy's WhatsApp number</span> <input id="buddy" type="tel" inputmode="tel" placeholder="055 987 6543" required></label>
+      <label><span class="label" data-i18n="yourNumber">Your WhatsApp number</span><input id="driver" type="tel" inputmode="tel" autocomplete="tel" placeholder="050 123 4567" required></label>
+      <label><span class="label" data-i18n="buddyNumber">Buddy's WhatsApp number</span><input id="buddy" type="tel" inputmode="tel" placeholder="055 987 6543" required></label>
       <label class="check"><input id="consent" type="checkbox" required>
         <span data-i18n="consent">We both agree that Darb keeps these two numbers until 48 hours after the trip, only to send these messages.</span></label>
-      <button type="submit" data-i18n="startTrip">Start trip</button>
+      <button type="submit" class="primary wide" data-i18n="startTrip">Start trip</button>
       <p id="tripError" class="error" role="alert"></p>
     </form>
-    <div id="active" hidden>
-      <p id="activeText"></p>
-      <button id="back" type="button" data-i18n="back">I'm back safe</button>
-    </div>
-
-    <div class="legend">
-      <span><i class="sw slope"></i><span data-i18n="lgSlope">Too steep for this vehicle</span></span>
-      <span><i class="sw sabkha"></i><span data-i18n="lgSabkha">Sabkha (soft ground)</span></span>
-      <span><i class="sw veg"></i><span data-i18n="lgVeg">Vegetation</span></span>
-      <span><i class="sw route"></i><span data-i18n="lgRoute">Darb route</span></span>
-      <span><i class="sw line"></i><span data-i18n="straight">Straight line</span></span>
-    </div>
-    <p class="fine"><span data-i18n="disclaimer">A planning aid, not for navigation. 30 m terrain data misses small slip faces: drive with an experienced group.</span>
-      <span id="credits"></span></p>
   </section>
 
   <script src="vendor/leaflet.js"></script>

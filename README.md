@@ -37,6 +37,7 @@ Files: [`outputs/comparison.json`](outputs/comparison.json), [`outputs/routes.ge
 
 What else the page does:
 
+- **Guided in three steps.** Start, destination, route: one question and one main button at each step, on a monochrome satellite map so the hazards and the route stand out.
 - **Arabic and English.** One tap switches the whole page, right to left included.
 - **Slope profile.** A chart of the slope along Darb's route and along the straight line, against the vehicle's limit.
 - **Impact figures.** Too-steep cells and vegetation avoided, and an estimate of fresh tyre track saved (off-track distance × a 2.5 m band).
@@ -91,7 +92,7 @@ The route search is minimum-cost path finding over the 30 m grid (`skimage.graph
 - Elevation: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.
 - Imagery: contains modified Copernicus Sentinel data 2026, via Earth Search (Element 84).
 - Tracks: © OpenStreetMap contributors, ODbL.
-- Logo wordmark: letter outlines from Reem Kufi by Khaled Hosny (aliftype), SIL Open Font License 1.1.
+- Typeface and logo wordmark: Alexandria by Mohamed Gaber and Julieta Ulanovsky, SIL Open Font License 1.1 (bundled in `docs/fonts/`, licence alongside).
 
 ## AI tools used
 
