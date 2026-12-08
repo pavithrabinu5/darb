@@ -19,13 +19,19 @@ From the festival grounds to a camp area 8 km north-west, for an SUV (22° slope
 
 | | Straight line (arrow GPS) | Darb route |
 |---|---|---|
-| Length | 8.35 km | 9.95 km (+19%) |
-| Steepest slope crossed | 30.7° | 21.8° |
-| Cells over the 22° slope limit | 8 | **0** |
+| Length | 8.35 km | 9.24 km (+11%) |
+| Steepest slope crossed | 22.8° | 15.1° |
+| Cells over the 22° slope limit | 2 | **0** |
 | Sabkha cells crossed | 25 | **1** |
-| On existing tracks | 17.5% | **54.3%** |
+| On existing tracks | 17.5% | **53.5%** |
+
+*Corrected on 8 December 2026.* The numbers we gave at Check-in 2 came from an elevation grid that sat about 5.5 km too far north: the study area crosses the 23° N edge of a Copernicus elevation tile, and the first version read only one tile. Darb now stitches every tile the area touches.
 
 Files: [`outputs/comparison.json`](outputs/comparison.json), [`outputs/routes.geojson`](outputs/routes.geojson), and [`outputs/darb_route.gpx`](outputs/darb_route.gpx), which you can load into Ardhi or any GPS app.
+
+## Try the map page
+
+Open [`docs/index.html`](docs/index.html) through any web server (for example `python3 -m http.server --directory docs`). Pick a vehicle, tap a start and a destination (or start from your location), and Darb draws its route next to the straight line, with the comparison and a GPX download. The planner runs in the phone's browser, and after the first visit the page works offline, which matters deep in Liwa where there is no signal.
 
 ## Run it
 
@@ -33,7 +39,9 @@ Files: [`outputs/comparison.json`](outputs/comparison.json), [`outputs/routes.ge
 uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python darb.py fetch          # downloads the elevation, satellite and track data for the area once
 .venv/bin/python darb.py plan 22.976,53.781 23.033,53.737 --vehicle suv
+.venv/bin/python darb.py export         # writes the map page's data to docs/data
 .venv/bin/python test_darb.py           # self-check on a synthetic map
+node docs/planner.test.js               # the browser planner must match the Python planner on real data
 ```
 
 Vehicles: `suv` (22°), `pickup` (20°), `buggy` (28°).

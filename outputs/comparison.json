@@ -1,16 +1,16 @@
 {
   "darb": {
-    "length_km": 9.95,
-    "max_slope_deg": 21.8,
+    "length_km": 9.24,
+    "max_slope_deg": 15.1,
     "cells_over_slope_limit": 0,
     "vegetated_cells": 0,
     "sabkha_cells": 1,
-    "on_existing_tracks_pct": 54.3
+    "on_existing_tracks_pct": 53.5
   },
   "straight": {
     "length_km": 8.35,
-    "max_slope_deg": 30.7,
-    "cells_over_slope_limit": 8,
+    "max_slope_deg": 22.8,
+    "cells_over_slope_limit": 2,
     "vegetated_cells": 0,
     "sabkha_cells": 25,
     "on_existing_tracks_pct": 17.5

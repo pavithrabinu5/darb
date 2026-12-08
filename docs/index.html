@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1b1b">
+  <title>Darb: dune route planner for Liwa</title>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Darb <span lang="ar">درب</span></h1>
+      <p>Safer, lower-impact dune routes · Tal Moreeb, Liwa</p>
+    </div>
+    <label class="vehicle">
+      <span>Vehicle</span>
+      <select id="vehicle">
+        <option value="suv">SUV (22°)</option>
+        <option value="pickup">Pickup (20°)</option>
+        <option value="buggy">Buggy (28°)</option>
+      </select>
+    </label>
+  </header>
+
+  <main id="map" aria-label="Map of the Tal Moreeb area"></main>
+
+  <section id="panel" aria-live="polite">
+    <p id="hint">Loading map data…</p>
+    <div id="result" hidden>
+      <table>
+        <thead><tr><th></th><th>Straight line</th><th>Darb</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button id="locate" type="button">Start from my location</button>
+      <button id="gpx" type="button" disabled>Download GPX</button>
+      <button id="clear" type="button" class="quiet">Clear</button>
+    </div>
+    <div class="legend">
+      <span><i class="sw slope"></i>Too steep for this vehicle</span>
+      <span><i class="sw sabkha"></i>Sabkha (soft ground)</span>
+      <span><i class="sw veg"></i>Vegetation</span>
+      <span><i class="sw route"></i>Darb route</span>
+      <span><i class="sw line"></i>Straight line</span>
+    </div>
+    <p class="fine">A planning aid, not for navigation. 30 m terrain data misses small slip faces: drive with an experienced group.
+      <span id="credits"></span></p>
+  </section>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="planner.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

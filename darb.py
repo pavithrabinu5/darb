@@ -3,12 +3,13 @@ soft sabkha and vegetation, and stays on existing tracks where it can.
 
     python darb.py fetch                      # download free data for the area once
     python darb.py plan 22.981,53.787 23.040,53.735 --vehicle suv
+    python darb.py export                     # write layers for the offline map page in docs/
 
 Data: Copernicus GLO-30 DEM, Sentinel-2 L2A (Earth Search), OpenStreetMap tracks.
 """
 import argparse, json, os, sys
 import numpy as np, requests, rasterio
-from rasterio.windows import from_bounds
+from rasterio.merge import merge
 from rasterio.vrt import WarpedVRT
 from rasterio.enums import Resampling
 from skimage.graph import route_through_array
@@ -16,8 +17,9 @@ from skimage.draw import line
 
 BBOX = (53.72, 22.92, 53.86, 23.05)  # lon_min, lat_min, lon_max, lat_max: Tal Moreeb and the festival grounds
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-DEM_URL = ("/vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E053_00_DEM/"
-           "Copernicus_DSM_COG_10_N22_00_E053_00_DEM.tif")
+def dem_url(lat, lon):
+    name = f"Copernicus_DSM_COG_10_N{lat:02d}_00_E{lon:03d}_00_DEM"
+    return f"/vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/{name}/{name}.tif"
 STAC = "https://earth-search.aws.element84.com/v1/search"
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
             "https://overpass.private.coffee/api/interpreter"]
@@ -25,15 +27,27 @@ OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.sy
 # Max slope a vehicle should cross, in degrees. shortcut: one isotropic limit per vehicle;
 # climbing and descending differ in reality, upgrade to direction-aware Hybrid A* later.
 VEHICLES = {"suv": 22, "pickup": 20, "buggy": 28}
+WEIGHTS = {"slope": 4, "sabkha": 6, "veg": 25, "track_factor": 0.4, "nogo": 1e4}
+SLOPE_SCALE = 4  # slope stored for the web as uint8 quarter-degrees (0 to 63.75 degrees)
 
 
 def fetch():
     os.makedirs(DATA, exist_ok=True)
-    with rasterio.open(DEM_URL) as s:
-        w = from_bounds(*BBOX, s.transform)
-        z = s.read(1, window=w)
-        prof = dict(driver="GTiff", dtype="float32", count=1, crs=s.crs,
-                    transform=s.window_transform(w), width=z.shape[1], height=z.shape[0])
+    # The area crosses 1-degree tile edges, so mosaic every tile it touches (a single-tile read
+    # silently crops and shifts the grid).
+    srcs = [rasterio.open(dem_url(lat, lon))
+            for lat in range(int(np.floor(BBOX[1])), int(np.floor(BBOX[3])) + 1)
+            for lon in range(int(np.floor(BBOX[0])), int(np.floor(BBOX[2])) + 1)]
+    z, tf = merge(srcs, bounds=BBOX, nodata=-9999)
+    crs = srcs[0].crs
+    for s in srcs:
+        s.close()
+    z = z[0]
+    # Tiles are offset by half a pixel, so the outermost row/column can be left empty: copy the neighbour in.
+    gap = z == -9999
+    z[gap] = np.pad(z[1:-1, 1:-1], 1, mode="edge")[gap]
+    assert not (z == -9999).any(), "elevation has gaps inside the area"
+    prof = dict(driver="GTiff", dtype="float32", count=1, crs=crs, transform=tf, width=z.shape[1], height=z.shape[0])
     with rasterio.open(f"{DATA}/dem.tif", "w", **prof) as d:
         d.write(z.astype("float32"), 1)
 
@@ -94,12 +108,13 @@ def rowcol(tf, lat, lon):
     return int(r), int(c)
 
 
-def cost_map(L, max_slope):
-    """Cost of driving through each 30 m cell. Above the vehicle's slope limit is a no-go."""
-    cost = 1 + 4 * (L["slope"] / max_slope) ** 2
-    cost += 6 * L["sabkha"] + 25 * L["veg"]
-    cost = np.where(L["tracks"], 0.4 * cost, cost)  # reuse existing tracks: one scar, not many
-    cost[L["slope"] > max_slope] = 1e4
+def cost_map(L, max_slope, W=WEIGHTS):
+    """Cost of driving through each 30 m cell. Above the vehicle's slope limit is a no-go.
+    docs/planner.js computes the same formula from the same WEIGHTS (exported to meta.json)."""
+    cost = 1 + W["slope"] * (L["slope"] / max_slope) ** 2
+    cost += W["sabkha"] * L["sabkha"] + W["veg"] * L["veg"]
+    cost = np.where(L["tracks"], W["track_factor"] * cost, cost)  # reuse existing tracks: one scar, not many
+    cost[L["slope"] > max_slope] = W["nogo"]
     return cost
 
 
@@ -160,10 +175,49 @@ def render(L, routes, max_slope, path):
     plt.tight_layout(); plt.savefig(path, dpi=110)
 
 
+def export(web="docs/data"):
+    """Write what the offline map page needs: layer grid, metadata, satellite basemap, reference route."""
+    from rasterio.transform import from_bounds as tf_from_bounds
+    import matplotlib.pyplot as plt
+    os.makedirs(web, exist_ok=True)
+    L = load()
+    H, W = L["z"].shape
+    tf = L["tf"]
+    west, north, east, south = tf.c, tf.f, tf.c + W * tf.a, tf.f + H * tf.e
+    slope_q = np.clip(np.round(L["slope"] * SLOPE_SCALE), 0, 255).astype(np.uint8)
+    flags = (L["sabkha"] * 1 | L["veg"] * 2 | L["tracks"] * 4).astype(np.uint8)
+    np.concatenate([slope_q.ravel(), flags.ravel()]).tofile(f"{web}/grid.bin")
+
+    # Satellite basemap at Sentinel-2's native 10 m, warped onto the same lat/lon box as the grid.
+    item = requests.get(f"https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/{L['scene']}",
+                        timeout=60).json()
+    up = 3
+    dst = tf_from_bounds(west, south, east, north, W * up, H * up)
+    rgb = []
+    for k in ["red", "green", "blue"]:
+        with rasterio.open(item["assets"][k]["href"]) as s, WarpedVRT(
+                s, crs="EPSG:4326", transform=dst, width=W * up, height=H * up, resampling=Resampling.bilinear) as v:
+            rgb.append(v.read(1).astype("float32"))
+    rgb = np.dstack(rgb)
+    plt.imsave(f"{web}/basemap.jpg", np.clip(rgb / np.percentile(rgb, 99.5), 0, 1), pil_kwargs={"quality": 82})
+
+    # Reference route so docs/planner.test.js can check the browser planner gives the same answer.
+    s, e = rowcol(tf, 22.976, 53.781), rowcol(tf, 23.033, 53.737)
+    q = L.copy(); q["slope"] = slope_q / SLOPE_SCALE  # same quantised slope the browser sees
+    _, total = route_through_array(cost_map(q, VEHICLES["suv"]), s, e, fully_connected=True, geometric=True)
+    meta = {"bounds": [[south, west], [north, east]], "rows": H, "cols": W, "cell_m": 30.87,
+            "lat_scale": float(np.cos(np.deg2rad(23.0))), "slope_scale": SLOPE_SCALE,
+            "vehicles": VEHICLES, "weights": WEIGHTS, "scene": L["scene"],
+            "scene_date": L["scene"].split("_")[2], "reference": {"start": s, "end": e, "vehicle": "suv", "cost": total}}
+    json.dump(meta, open(f"{web}/meta.json", "w"), indent=1)
+    print("exported", W, "x", H, "grid to", web, "reference cost", round(total, 2))
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("fetch")
+    sub.add_parser("export")
     p = sub.add_parser("plan")
     p.add_argument("start", help="lat,lon"); p.add_argument("end", help="lat,lon")
     p.add_argument("--vehicle", choices=VEHICLES, default="suv")
@@ -171,6 +225,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == "fetch":
         return fetch()
+    if a.cmd == "export":
+        return export()
     L, max_slope = load(), VEHICLES[a.vehicle]
     (s, e) = [rowcol(L["tf"], *map(float, x.split(","))) for x in (a.start, a.end)]
     for name, rc in (("start", s), ("end", e)):
