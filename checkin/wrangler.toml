@@ -1,6 +1,7 @@
 name = "darb-checkin"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"] # web-push needs Node's crypto
 
 [triggers]
 crons = ["* * * * *"]
@@ -14,5 +15,5 @@ database_id = "2eb338c9-5fd7-41fd-8cb3-5fb1a075e9b6"
 PAGE_URL = "https://pavithrabinu5.github.io/darb/"
 ALLOWED_ORIGIN = "https://pavithrabinu5.github.io"
 GRACE_MIN = "15"
-TWILIO_FROM = "whatsapp:+17372212163" # Twilio trial WhatsApp sender (console: Try out WhatsApp); testers send "join twilio-trial" to it
-# Secrets, set with `npx wrangler secret put NAME` (never commit them): TWILIO_SID, TWILIO_TOKEN
+VAPID_PUBLIC = "BIF4mu_tUR-ux1NJzQTxE_zaEGXmfx1LPFwS1M_QgVxJYUgttpk33Se3b0C8acbMA1kQFPzPRYestzT2HAvvUt4" # public half of the notification key
+# Secret, set with `npx wrangler secret put VAPID_PRIVATE` (never commit it): the private half

@@ -1,6 +1,6 @@
 // Offline support: cache the whole page and its data on first visit, serve from cache after that.
 // Bump VERSION whenever any file below changes, so phones fetch the new copy.
-const VERSION = "darb-v5";
+const VERSION = "darb-v7";
 const FILES = ["./", "index.html", "style.css", "app.js", "planner.js", "vendor/leaflet.js", "vendor/leaflet.css",
   "data/meta.json", "data/grid.bin", "data/basemap.jpg",
   "manifest.webmanifest", "icons/mark.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "fonts/alexandria.woff2"];
@@ -13,4 +13,15 @@ self.addEventListener("activate", (e) => e.waitUntil(
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return; // check-in API goes straight to the network
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+});
+
+// Trip alerts, sent by checkin/worker.js: {title, body, url, tag}.
+self.addEventListener("push", (e) => {
+  const n = e.data.json();
+  e.waitUntil(self.registration.showNotification(n.title, { body: n.body, tag: n.tag, renotify: true, requireInteraction: true,
+    icon: "icons/icon-192.png", data: n.url }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.openWindow(e.notification.data));
 });

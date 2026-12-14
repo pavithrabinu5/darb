@@ -45,9 +45,9 @@ What else the page does:
 - **Drive mode.** Follows the phone's GPS on the planned route, warns (with a buzz) when the driver is more than 60 m off route or next to too-steep ground, keeps the screen awake, and records the drive. The recording survives a reload and downloads as GPX, so test drives leave evidence.
 - **Installable.** It can be added to the home screen as an app, with its own icon.
 
-## Trip check-in (WhatsApp)
+## Trip check-in
 
-Deep in the dunes there is usually no signal, so Darb treats silence as the alarm. Before leaving, the driver files their route, return time and a buddy's WhatsApp number. If they haven't checked in by the return time, Darb messages them. If they still don't reply within 15 minutes, it sends the buddy the planned route, the start and the destination, and tells them to call 999. Numbers are kept only with consent and are deleted 48 hours after the trip. How it works and how to switch it on: [`checkin/README.md`](checkin/README.md).
+Deep in the dunes there is usually no signal, so Darb treats silence as the alarm. Before leaving, the driver sets a return time and sends the trip link to a buddy from their own WhatsApp. The buddy's page shows the route and whether the driver is out, late or back, and can turn on alerts. If the driver hasn't checked in by the return time, Darb reminds them. After 15 more minutes it alerts the buddy, with the start, the destination and a 999 button. iPhone browsers can't receive these alerts, so there the buddy adds a calendar reminder instead. Darb never asks for a name or phone number, and trips are deleted 48 hours after they were due. How it works: [`checkin/README.md`](checkin/README.md).
 
 ## Run it
 

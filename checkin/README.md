@@ -2,48 +2,53 @@
 
 The driver files their route and return time from the map page. Deep in the dunes there is usually no signal, so **silence is the trigger**:
 
-1. **Filed:** the driver and their buddy each get a WhatsApp message. The buddy's message has a link that reopens the planned route.
-2. **Return time passes, no check-in:** the driver gets a WhatsApp reminder: "Reply OK if you're safe."
-3. **No reply within 15 minutes:** the buddy gets an alert. It has the planned route, the start and the destination, and tells them to call 999 if they can't reach the driver.
-4. **Driver checks in** (replies OK on WhatsApp or taps "I'm back safe"): the trip closes. If the buddy was alerted, they're told the driver is safe.
+1. **Filed:** the driver taps "Send to buddy on WhatsApp". Their own WhatsApp opens with the message and trip link ready to send.
+2. **The buddy opens the link:** it shows the route, the return time and the trip's status. One tap turns on alerts.
+3. **Return time passes, no check-in:** the driver gets a notification asking if they're safe.
+4. **No check-in for 15 more minutes:** the buddy gets an alert. Their page shows the start, the destination and a button to call 999.
+5. **Driver taps "I'm back safe":** the trip closes and the buddy is told.
 
-Phone numbers are stored only with consent, and are deleted 48 hours after the trip was due.
+## What it stores
+
+The route, vehicle, return time and, for people who turn on alerts, the address their browser gives for notifications. No names and no phone numbers: the WhatsApp message goes from the driver's phone, not from Darb. Anyone with the link can see the trip, and only the driver's phone can close it. Everything is deleted 48 hours after the trip was due.
+
+## Limits
+
+- **iPhone:** Safari only allows notifications for pages added to the home screen. An iPhone buddy gets a calendar reminder for 15 minutes after the return time instead. An iPhone driver gets no reminder, only the question on the page when they open it.
+- **The buddy needs signal** for alerts to arrive.
+- The driver needs signal when they file the trip and when they check in.
 
 ## How it's built
 
 - [`worker.js`](worker.js): Cloudflare Worker with a D1 database and a cron that runs every minute.
 - [`logic.js`](logic.js): the rules (validation, when to remind and when to alert, message text). It does no I/O and is tested by `node checkin/logic.test.mjs`.
-- WhatsApp goes through Twilio. Incoming replies are accepted only with a valid Twilio signature.
+- Notifications use Web Push through the [`web-push`](https://github.com/web-push-libs/web-push) library. It's free and needs no messaging account.
 
 ## Try it locally (no accounts needed)
-
-Messages are printed instead of sent while `TWILIO_SID` is not set.
 
 ```bash
 cd checkin && npm install
 npx wrangler d1 execute darb-checkin --local --file schema.sql
-npx wrangler dev --port 8787 --test-scheduled --var ALLOWED_ORIGIN:http://localhost:8765 --var GRACE_MIN:0 --var PAGE_URL:http://localhost:8765/
+npx wrangler dev --port 8787 --test-scheduled --var ALLOWED_ORIGIN:http://localhost:8765 --var GRACE_MIN:0 --var "PAGE_URL:http://localhost:8765/?api=http://localhost:8787"
 # in another terminal: python3 -m http.server 8765 --directory docs
 # open http://localhost:8765/?api=http://localhost:8787 , plan a route, file a trip
 curl "localhost:8787/__scheduled?cron=*+*+*+*+*"     # one cron tick; run it after the return time
 ```
 
-## Go live (about 20 minutes)
+Without a notification key, alerts are printed instead of sent. For real ones, run `npx web-push generate-vapid-keys` and put the two keys in `checkin/.dev.vars` as `VAPID_PUBLIC=...` and `VAPID_PRIVATE=...` (git ignores that file).
 
-You need a free Cloudflare account and a free Twilio account.
+## Go live
 
-1. **Twilio WhatsApp test sender.** In the Twilio console, open All products → Messaging → Send a WhatsApp message. It shows the sender number and join code (for a new trial account: `join twilio-trial` to +1 737 221 2163); put that number in `TWILIO_FROM` in `wrangler.toml`. Each tester sends the join message from WhatsApp **on the day of the trip**. It only reaches numbers that joined, and free-form messages only within 24 hours of a person's last message to it. A trial account reaches only one verified number at a time, so in a trial test only one of driver and buddy gets messages; sends to the other fail and are logged.
-2. **Deploy the Worker:**
-   ```bash
-   cd checkin && npm install
-   npx wrangler login
-   npx wrangler d1 create darb-checkin          # copy the database_id it prints into wrangler.toml
-   npx wrangler d1 execute darb-checkin --remote --file schema.sql
-   npx wrangler secret put TWILIO_SID           # Account SID from the Twilio console
-   npx wrangler secret put TWILIO_TOKEN         # Auth token from the Twilio console
-   npx wrangler deploy                          # prints https://darb-checkin.<your-subdomain>.workers.dev
-   ```
-3. **Point Twilio at it.** In the sandbox settings, set "When a message comes in" to `https://darb-checkin.<your-subdomain>.workers.dev/twilio` (POST).
-4. **Turn the form on.** In [`../docs/app.js`](../docs/app.js), set `CHECKIN_API` to the Worker URL, bump `VERSION` in [`../docs/sw.js`](../docs/sw.js), and push.
+You need a free Cloudflare account.
 
-Never commit the Twilio SID or token. They live only in Cloudflare secrets.
+```bash
+cd checkin && npm install
+npx wrangler login
+npx wrangler d1 create darb-checkin          # copy the database_id it prints into wrangler.toml
+npx wrangler d1 execute darb-checkin --remote --file schema.sql
+npx web-push generate-vapid-keys             # public key goes in VAPID_PUBLIC in wrangler.toml
+npx wrangler secret put VAPID_PRIVATE        # paste the private key; never commit it
+npx wrangler deploy                          # prints https://darb-checkin.<your-subdomain>.workers.dev
+```
+
+Then set `CHECKIN_API` in [`../docs/app.js`](../docs/app.js) to the Worker URL, bump `VERSION` in [`../docs/sw.js`](../docs/sw.js), and push.

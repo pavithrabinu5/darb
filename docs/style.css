@@ -94,19 +94,20 @@ h1 { margin: 0 0 4px; font-size: 22px; font-weight: 500; letter-spacing: -.01em;
 .view[hidden] { display: none; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 
-button.primary, button.ghost, button.small {
+button.primary, button.ghost, button.small, a.button {
   min-height: 48px; padding: 0 20px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 600;
   transition: transform 120ms ease-out, background-color 160ms ease-out;
 }
-button.primary { background: var(--ivory); color: var(--night); }
+button.primary, a.primary { background: var(--ivory); color: var(--night); }
 button.ghost { background: rgb(239 232 222 / 0.08); color: var(--ivory); font-weight: 500; }
-button.small { min-height: 44px; padding: 0 14px; background: var(--ivory); color: var(--night); font-size: 14px; }
-button.wide { width: 100%; margin-bottom: 10px; }
+a.button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+button.small, a.small { min-height: 44px; padding: 0 14px; background: var(--ivory); color: var(--night); font-size: 14px; }
+button.wide, a.wide { width: 100%; margin-bottom: 10px; }
 button.link { background: none; border: 0; padding: 0 4px; min-height: 44px; color: var(--ivory); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 button.back { padding: 0; margin-bottom: 4px; }
-button:active:not(:disabled) { transform: scale(0.96); }
+button:active:not(:disabled), a.button:active { transform: scale(0.96); }
 button:disabled { opacity: .4; cursor: default; }
-button[hidden] { display: none; }
+button[hidden], a.button[hidden], .steps[hidden] { display: none; }
 :focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
 
 /* Vehicle chips */
@@ -174,20 +175,25 @@ td.good { color: var(--good); font-weight: 600; }
 .status[data-state="on"] { color: var(--good); }
 
 /* Active trip */
-.trip-chip { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 10px 10px 10px 14px; border-radius: 14px; background: rgb(239 232 222 / .08); }
+.trip-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 14px; border-radius: 14px; background: rgb(239 232 222 / .08); }
 .trip-chip[hidden] { display: none; }
-.trip-chip p { margin: 0; flex: 1; font-size: 13.5px; }
+.trip-chip p { margin: 0 0 4px; flex: 1 0 100%; font-size: 13.5px; }
+.trip-chip .button, .trip-chip button { flex: 1 1 auto; min-height: 44px; padding: 0 14px; font-size: 14px; }
+
+/* Buddy's page */
+.places { margin: 10px 0 0; }
+.places div { display: flex; justify-content: space-between; align-items: center; min-height: 44px; border-top: 1px solid var(--hair); }
+.places dd { margin: 0; }
+.places a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ivory); }
 
 /* Trip form */
 #vTrip label { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 0; }
-#vTrip input[type=time], #vTrip input[type=tel] {
+#vTrip input[type=time] {
   font-size: 16px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: rgb(239 232 222 / .06);
   border: 1px solid rgb(239 232 222 / .35); color-scheme: dark;
 }
-#vTrip input[type=tel] { direction: ltr; text-align: start; }
-#vTrip label.check { flex-direction: row; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--ivory-2); margin: 16px 0; }
-#vTrip label.check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--ivory); }
 #sunset { margin: 8px 0 0; }
+#vTrip .wide { margin-top: 10px; }
 #sunset.warn { color: var(--signal); }
 .error { color: var(--signal); font-size: 14px; margin: 8px 0 0; }
 .error:empty { display: none; }
@@ -200,17 +206,20 @@ td.good { color: var(--good); font-weight: 600; }
 #loader.done { opacity: 0; visibility: hidden; }
 .loader-brand { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px; text-align: center; }
 .loader-mark { width: 64px; height: 64px; margin-bottom: 6px; }
-#loadRoute { transition: stroke-dashoffset 240ms linear; }
 #loadDot { transition: opacity 200ms ease-out; }
 .loader-ar { height: 64px; width: auto; }
 .loader-en { height: 12px; width: auto; opacity: .85; }
 .loader-tag { margin: 6px 0 0; font-size: 13px; font-weight: 300; color: var(--ivory-2); }
-.loader-step { position: absolute; left: 24px; bottom: 34px; }
-.loader-pct { position: absolute; right: 24px; bottom: 22px; margin: 0; font-size: 44px; font-weight: 300; letter-spacing: -.03em; line-height: 1; }
+.loader-progress { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 22px; }
+.loader-step, .loader-pct { margin: 0; }
+/* The step text stays for screen readers and for the load-failed message, but isn't shown while loading. */
+#loader:not(.failed) .loader-step { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.loader-pct { font-size: 44px; font-weight: 300; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .loader-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgb(239 232 222 / .1); }
-.loader-bar i { display: block; height: 100%; width: 100%; background: var(--ivory); transform-origin: left; transform: scaleX(0); transition: transform 240ms linear; }
+.loader-bar i { display: block; height: 100%; width: 100%; background: var(--ivory); transform-origin: left; transform: scaleX(0); }
+[dir="rtl"] .loader-bar i { transform-origin: right; }
 #loader.failed .loader-pct, #loader.failed .loader-bar { display: none; }
-#loader.failed .loader-step { position: static; color: var(--ivory); max-width: 34ch; margin: 0 auto; text-transform: none; letter-spacing: 0; font-size: 14px; }
+#loader.failed .loader-step { color: var(--ivory); max-width: 34ch; text-transform: none; letter-spacing: 0; font-size: 14px; }
 .rise { animation: rise 1s var(--ease) var(--d, 0ms) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(8px); } }
 
@@ -220,7 +229,7 @@ td.good { color: var(--good); font-weight: 600; }
   #sheet { inset-inline: 16px auto; top: 92px; bottom: 16px; width: 400px; max-height: none; border-radius: 22px; }
   #sheet.collapsed { max-height: none; overflow-y: auto; }
   .handle { display: none; }
-  .steps { margin-top: 20px; }
+  .steps, #vWatch { margin-top: 20px; }
   .leaflet-top.leaflet-right { top: 16px; }
 }
 @media (max-width: 380px) { .brand-rule, .brand-en { display: none; } }

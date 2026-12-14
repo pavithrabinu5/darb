@@ -31,9 +31,11 @@
       <svg class="loader-ar rise" style="--d:120ms" viewBox="0 0 1822 850" role="img" aria-label="درب"><use href="#word-ar" width="1822" height="850"/></svg>
       <svg class="loader-en rise" style="--d:240ms" viewBox="0 0 3922 700" role="img" aria-label="Darb"><use href="#word-en" width="3922" height="700"/></svg>
       <p class="loader-tag rise" style="--d:360ms" data-i18n="tagline">Safer, lower-impact dune routes · Tal Moreeb, Liwa</p>
+      <div class="loader-progress rise" style="--d:480ms">
+        <p class="loader-pct" id="loadPct" aria-hidden="true" dir="ltr">0</p>
+        <p class="label loader-step" id="loadStep" data-i18n="loading">Loading terrain</p>
+      </div>
     </div>
-    <p class="label loader-step" id="loadStep" data-i18n="loading">Loading terrain</p>
-    <p class="loader-pct" id="loadPct" aria-hidden="true">0</p>
     <div class="loader-bar" aria-hidden="true"><i id="loadBar"></i></div>
   </div>
 
@@ -59,8 +61,9 @@
     </ol>
 
     <div id="activeTrip" class="trip-chip" hidden>
-      <p id="activeText"></p>
-      <button id="back" type="button" class="small" data-i18n="back">I'm back safe</button>
+      <p id="activeText" role="status"></p>
+      <a id="shareTrip" class="button small" target="_blank" rel="noopener" data-i18n="shareTrip">Send to buddy on WhatsApp</a>
+      <button id="back" type="button" class="ghost" data-i18n="back">I'm back safe</button>
     </div>
 
     <!-- Choosing points -->
@@ -136,16 +139,30 @@
     <form id="vTrip" class="view" hidden>
       <button id="tripBack" type="button" class="link back" data-i18n="backToRoute">Back to route</button>
       <h1 data-i18n="tripTitle">Trip check-in</h1>
-      <p class="sub" data-i18n="tripWhat">If you don't check in by your return time, Darb messages you on WhatsApp, then sends your buddy this route.</p>
+      <p class="sub" data-i18n="tripWhat">Send your buddy this route on WhatsApp before you leave signal. If you don't check in by your return time, Darb reminds you, then alerts your buddy 15 minutes later.</p>
       <label><span class="label" data-i18n="backBy">Back by</span><input id="due" type="time" required></label>
       <p id="sunset" class="fine"></p>
-      <label><span class="label" data-i18n="yourNumber">Your WhatsApp number</span><input id="driver" type="tel" inputmode="tel" autocomplete="tel" placeholder="050 123 4567" required></label>
-      <label><span class="label" data-i18n="buddyNumber">Buddy's WhatsApp number</span><input id="buddy" type="tel" inputmode="tel" placeholder="055 987 6543" required></label>
-      <label class="check"><input id="consent" type="checkbox" required>
-        <span data-i18n="consent">We both agree that Darb keeps these two numbers until 48 hours after the trip, only to send these messages.</span></label>
+      <p class="fine" data-i18n="kept">Starting saves this route and your return time until 48 hours after the trip. Anyone with the link can see them. Darb doesn't ask for names or phone numbers.</p>
       <button type="submit" class="primary wide" data-i18n="startTrip">Start trip</button>
       <p id="tripError" class="error" role="alert"></p>
     </form>
+
+    <!-- The buddy's page, opened from the driver's link -->
+    <div id="vWatch" class="view" hidden>
+      <p class="label" data-i18n="watchLabel">You're the safety buddy</p>
+      <p id="watchStatus" class="status" role="status"></p>
+      <p id="watchSub" class="sub"></p>
+      <div id="watchAlert">
+        <button id="alertMe" type="button" class="primary wide" data-i18n="alertMe">Alert me if they're late</button>
+        <a id="remindMe" class="button primary wide" data-i18n="remindMe">Add a calendar reminder</a>
+      </div>
+      <p id="watchNote" class="sub" role="status"></p>
+      <div id="watchHelp">
+        <a class="button primary wide" href="tel:999" data-i18n="call999">Call 999</a>
+        <p class="label" data-i18n="forPolice">Tell them where</p>
+        <dl id="watchPlaces" class="places"></dl>
+      </div>
+    </div>
   </section>
 
   <script src="vendor/leaflet.js"></script>

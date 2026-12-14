@@ -5,6 +5,8 @@
   const params = new URLSearchParams(location.search);
   // Trip check-in service (checkin/worker.js). Empty hides check-in; ?api= overrides it for testing.
   const CHECKIN_API = params.get("api") || "https://darb-checkin.pavithrabinu115.workers.dev";
+  // The buddy opens the driver's link (?trip=); on the driver's own phone it just shows their trip.
+  const watchId = CHECKIN_API && params.get("trip") !== JSON.parse(localStorage.getItem("darb-trip") || "null")?.id ? params.get("trip") : null;
   const OFF_ROUTE_M = 60; // two grid cells: further than this from the planned line counts as off route
   const LIWA = [23.0, 53.79];
   const C = { route: "#5c9cff", straight: "#ff5a36", ivory: "#efe8de", night: "#0e0d0c", solid: "#1a1816" };
@@ -42,13 +44,24 @@
       d_outside: "Outside the mapped area", d_on: "On route", d_off: "Off route by {m}\u00a0m", d_steep: "Too-steep ground next to you",
       recorded: "{km} km recorded · {pct}% within 60 m of the route",
       backToRoute: "Back to route", tripTitle: "Trip check-in",
-      tripWhat: "If you don't check in by your return time, Darb messages you on WhatsApp, then sends your buddy this route.",
-      backBy: "Back by", yourNumber: "Your WhatsApp number", buddyNumber: "Buddy's WhatsApp number",
-      consent: "We both agree that Darb keeps these two numbers until 48 hours after the trip, only to send these messages.",
+      tripWhat: "Send your buddy this route on WhatsApp before you leave signal. If you don't check in by your return time, Darb reminds you, then alerts your buddy 15 minutes later.",
+      backBy: "Back by", shareTrip: "Send to buddy on WhatsApp",
+      shareText: "I'm driving the dunes near Tal Moreeb and plan to be back by {t}. You're my safety buddy: open this now and turn on the alert, so you know if I don't check in.\n{url}",
+      dueNow: "You were due back at {t}. Are you safe?",
+      watchLabel: "You're the safety buddy", wOut: "Due back by {t}", wOutSub: "They're out on this route. This page updates when they check in.",
+      wLate: "Late: due back at {t}", wLateSub: "They haven't checked in. Call them now. If you can't reach them, call 999 and share the places below.",
+      wSafe: "Back safe", wSafeSub: "They checked in. No need to act.",
+      wGone: "Trip ended", wGoneSub: "This trip was deleted 48 hours after it was due.",
+      wOffline: "Can't reach Darb", wOfflineSub: "Check your connection. If they should be back by now, call them.",
+      alertMe: "Alert me if they're late", remindMe: "Add a calendar reminder",
+      alertOn: "Alerts are on. This phone gets a notification if they're late, and when they're back.",
+      alertFail: "This browser can't show alerts. Add a calendar reminder instead.",
+      call999: "Call 999", forPolice: "Tell them where",
+      kept: "Starting saves this route and your return time until 48 hours after the trip. Anyone with the link can see them. Darb doesn't ask for names or phone numbers.",
       startTrip: "Start trip", back: "I'm back safe", filed: "Trip filed. Back by {t}.",
       sunset: "Sunset that day is at {t}.", afterDark: "Your return time is after sunset ({t}). Dune driving after dark is much riskier.",
       fileFail: "Could not file the trip.", offline: "No connection. File your trip before you leave signal.",
-      closeOffline: "No connection. Reply OK to Darb on WhatsApp instead.", welcome: "Welcome back. Your trip is closed.",
+      closeOffline: "No connection. Call your buddy, and tap again when you have signal.", welcome: "Welcome back. Your trip is closed.",
     },
     ar: {
       tagline: "مسارات أكثر أمانًا وأقل أثرًا في الكثبان · تل مرعب، ليوا", toggleSheet: "إظهار اللوحة أو إخفاؤها", switchLang: "تغيير اللغة",
@@ -80,14 +93,25 @@
       d_outside: "خارج المنطقة المغطاة", d_on: "على المسار", d_off: "خارج المسار بمسافة {m}\u00a0م", d_steep: "أرض شديدة الانحدار بجانبك",
       recorded: "تم تسجيل {km} كم · {pct}% ضمن 60 م من المسار",
       backToRoute: "العودة إلى المسار", tripTitle: "تسجيل الرحلة",
-      tripWhat: "إذا لم تسجّل عودتك بحلول الموعد، يراسلك درب عبر واتساب، ثم يرسل هذا المسار إلى رفيقك.",
-      backBy: "العودة بحلول", yourNumber: "رقم واتساب الخاص بك", buddyNumber: "رقم واتساب رفيقك",
-      consent: "نوافق نحن الاثنين على أن يحتفظ درب بهذين الرقمين حتى 48 ساعة بعد الرحلة، فقط لإرسال هذه الرسائل.",
+      tripWhat: "أرسل هذا المسار إلى رفيقك عبر واتساب قبل أن تفقد الإشارة. إذا لم تسجّل عودتك بحلول الموعد، يذكّرك درب، ثم ينبّه رفيقك بعد 15 دقيقة.",
+      backBy: "العودة بحلول", shareTrip: "أرسل إلى رفيقك عبر واتساب",
+      shareText: "سأقود في الكثبان قرب تل مرعب وأخطط للعودة بحلول {t}. أنت رفيق السلامة لي: افتح هذا الرابط الآن وفعّل التنبيه لتعرف إن لم أسجّل عودتي.\n{url}",
+      dueNow: "كان موعد عودتك {t}. هل أنت بأمان؟",
+      watchLabel: "أنت رفيق السلامة", wOut: "العودة بحلول {t}", wOutSub: "السائق على هذا المسار الآن. تتحدّث هذه الصفحة عندما يسجّل عودته.",
+      wLate: "متأخر: كان موعد العودة {t}", wLateSub: "لم يسجّل السائق عودته. اتصل به الآن. إن تعذّر الوصول إليه فاتصل بالرقم 999 وشارك المواقع أدناه.",
+      wSafe: "عاد بأمان", wSafeSub: "سجّل السائق عودته. لا حاجة إلى أي إجراء.",
+      wGone: "انتهت الرحلة", wGoneSub: "حُذفت هذه الرحلة بعد 48 ساعة من موعد العودة.",
+      wOffline: "تعذّر الاتصال بدرب", wOfflineSub: "تحقق من اتصالك. إن كان يُفترض أن يكون السائق قد عاد، فاتصل به.",
+      alertMe: "نبّهني إن تأخر", remindMe: "أضف تذكيرًا إلى التقويم",
+      alertOn: "التنبيهات مفعّلة. سيصل إشعار إلى هذا الهاتف إن تأخر السائق، وعند عودته.",
+      alertFail: "لا يستطيع هذا المتصفح عرض التنبيهات. أضف تذكيرًا إلى التقويم بدلًا من ذلك.",
+      call999: "اتصل بالرقم 999", forPolice: "أخبرهم بالمكان",
+      kept: "عند البدء يُحفظ هذا المسار وموعد عودتك حتى 48 ساعة بعد الرحلة، ويمكن لأي شخص لديه الرابط رؤيتهما. لا يطلب درب أسماء ولا أرقام هواتف.",
       startTrip: "ابدأ الرحلة", back: "عدت بأمان", filed: "تم تسجيل الرحلة. العودة بحلول {t}.",
       sunset: "غروب الشمس في ذلك اليوم الساعة {t}.",
       afterDark: "موعد عودتك بعد غروب الشمس ({t}). القيادة في الكثبان بعد الظلام أخطر بكثير.",
       fileFail: "تعذّر تسجيل الرحلة.", offline: "لا يوجد اتصال. سجّل رحلتك قبل أن تفقد الإشارة.",
-      closeOffline: "لا يوجد اتصال. ردّ بكلمة OK على درب في واتساب بدلًا من ذلك.", welcome: "أهلًا بعودتك. أُغلقت رحلتك.",
+      closeOffline: "لا يوجد اتصال. اتصل برفيقك، ثم اضغط مجددًا عندما تتوفر الإشارة.", welcome: "أهلًا بعودتك. أُغلقت رحلتك.",
     },
   };
   let lang = params.get("lang") || localStorage.getItem("darb-lang") || (navigator.language || "").slice(0, 2);
@@ -109,12 +133,19 @@
   applyLang();
 
   // ---- Loader: real download progress, drawn as the route in the mark ----
-  function progress(p) {
+  // It never runs faster than LOADER_MS, so a cached (instant) load still shows the mark drawing itself.
+  const LOADER_MS = calm ? 0 : 2000;
+  let loaded = 0, loaderOn = true;
+  const loaderShown = () => Math.min(loaded, LOADER_MS ? performance.now() / LOADER_MS : 1);
+  function progress(p) { loaded = p; }
+  (function tick() {
+    const p = loaderShown();
     $("loadRoute").style.strokeDashoffset = 1 - p;
     $("loadBar").style.transform = `scaleX(${p})`;
     $("loadPct").textContent = Math.round(p * 100);
     $("loadStep").textContent = t(p < 1 ? "loading" : "building");
-  }
+    if (loaderOn) requestAnimationFrame(tick);
+  })();
   async function fetchBytes(url, onPart) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(url);
@@ -144,8 +175,9 @@
     L = Darb.layers(grid, meta);
     basemapUrl = URL.createObjectURL(new Blob([jpg], { type: "image/jpeg" }));
   } catch (e) {
+    loaderOn = false;
     $("loader").classList.add("failed");
-    $("loadStep").textContent = t("loadFail");
+    requestAnimationFrame(() => { $("loadStep").textContent = t("loadFail"); });
     return;
   }
 
@@ -271,8 +303,9 @@
     ["stStart", "stEnd", "stRoute"].forEach((id, i) => {
       $(id).className = i < stage || (i === 2 && drive) ? "done" : i === stage ? "now" : "";
     });
-    const v = drive ? "vDrive" : view === "trip" && result ? "vTrip" : result ? "vRoute" : "vPick";
-    ["vPick", "vRoute", "vDrive", "vTrip"].forEach((id) => ($(id).hidden = id !== v));
+    const v = watchId ? "vWatch" : drive ? "vDrive" : view === "trip" && result ? "vTrip" : result ? "vRoute" : "vPick";
+    document.querySelector(".steps").hidden = !!watchId;
+    ["vPick", "vRoute", "vDrive", "vTrip", "vWatch"].forEach((id) => ($(id).hidden = id !== v));
     if (v === "vPick") {
       $("title").textContent = t(stage ? "tEnd" : "tStart");
       if (!$("sub").dataset.note) $("sub").textContent = t(stage ? "sEnd" : "sStart");
@@ -280,11 +313,19 @@
     }
     if (v === "vRoute") renderResult();
     if (v === "vDrive") renderDrive();
+    if (v === "vWatch") renderWatch();
     document.querySelectorAll("#vehicles button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === vehicle));
+    renderTrip();
+  }
+  function renderTrip() {
     const trip = activeTrip();
-    $("activeTrip").hidden = !trip;
-    if (trip) $("activeText").textContent = t("filed", { t: uaeTime(trip.due_at) });
+    $("activeTrip").hidden = !trip || !!watchId;
     $("tripBtn").hidden = !CHECKIN_API || !!trip;
+    if (!trip) return;
+    const time = uaeTime(trip.due_at);
+    $("activeText").textContent = t(Date.now() >= trip.due_at ? "dueNow" : "filed", { t: time });
+    $("shareTrip").hidden = !trip.link; // trips filed before the link existed
+    $("shareTrip").href = "https://wa.me/?text=" + encodeURIComponent(t("shareText", { t: time, url: trip.link }));
   }
   const note = (k) => { $("sub").dataset.note = k; $("sub").textContent = t(k); };
   const clearNote = () => delete $("sub").dataset.note;
@@ -472,7 +513,8 @@
     a.click(); URL.revokeObjectURL(a.href);
   }
 
-  // ---- Trip check-in: file the route with a return time; the service messages the driver, then the buddy ----
+  // ---- Trip check-in: file the route with a return time; the driver sends the link to a buddy ----
+  // After the return time the service notifies the driver, then the buddy (see checkin/worker.js).
   const TRIP_KEY = "darb-trip";
   const activeTrip = () => JSON.parse(localStorage.getItem(TRIP_KEY) || "null");
   function dueDate() {
@@ -492,18 +534,80 @@
   $("vTrip").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     $("tripError").textContent = "";
+    const allowed = askToNotify(); // asked during the tap, as browsers require; filing doesn't wait for the answer
     try {
       const res = await fetch(`${CHECKIN_API}/trips`, { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ driver: $("driver").value, buddy: $("buddy").value, due: dueDate().toISOString(),
-          consent: $("consent").checked, vehicle: result.vehicle, start: result.start, end: result.end }) });
+        body: JSON.stringify({ due: dueDate().toISOString(), vehicle: result.vehicle, start: result.start, end: result.end }) });
       const out = await res.json();
       if (!res.ok) return ($("tripError").textContent = out.error || t("fileFail"));
       localStorage.setItem(TRIP_KEY, JSON.stringify(out));
       view = "plan"; render();
+      allowed.then((ok) => ok && watchTrip(out.id, "driver", out.token)).catch(() => {}); // the buddy's alert doesn't depend on it
     } catch (e) {
       $("tripError").textContent = t("offline");
     }
   });
+
+  // ---- Notifications (Web Push): no app, account or phone number needed ----
+  const canPush = "PushManager" in window && "Notification" in window && "serviceWorker" in navigator;
+  const askToNotify = async () => canPush && (await Notification.requestPermission()) === "granted";
+  async function watchTrip(id, role, token) {
+    const reg = await navigator.serviceWorker.ready;
+    const { key } = await (await fetch(`${CHECKIN_API}/key`)).json();
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    const res = await fetch(`${CHECKIN_API}/trips/${id}/watch`, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ role, token, lang, sub }) });
+    if (!res.ok) throw new Error(res.status);
+  }
+
+  const sheet = $("sheet");
+
+  // ---- The buddy's page: the trip's status, refreshed while it's open ----
+  const ALERT_KEY = `darb-alert-${watchId}`;
+  let watched = null, pushFailed = !canPush;
+  async function refreshWatch() {
+    try {
+      const res = await fetch(`${CHECKIN_API}/trips/${watchId}`);
+      if (!res.ok && res.status !== 404) throw new Error(res.status);
+      watched = res.ok ? await res.json() : { state: "gone" };
+    } catch (e) {
+      // Keep the last known trip: if its return time passes while this phone is offline, it still shows as late.
+      if (!watched?.due_at) watched = { state: "offline" };
+    }
+    const before = sheet.offsetHeight;
+    renderWatch();
+    if (result && sheet.offsetHeight !== before) fitVisible(result.bounds, { maxZoom: 15 }); // keep the whole route above the panel
+  }
+  function renderWatch() {
+    if (!watched) return ($("watchStatus").textContent = "…");
+    const { state, due_at } = watched;
+    const s = state === "offline" ? "wOffline" : state === "gone" ? "wGone" : state === "closed" ? "wSafe" : Date.now() >= due_at ? "wLate" : "wOut";
+    const on = localStorage.getItem(ALERT_KEY);
+    $("watchStatus").textContent = t(s, { t: uaeTime(due_at || 0) });
+    $("watchStatus").dataset.state = { wLate: "off", wSafe: "on" }[s] || "";
+    $("watchSub").textContent = t(s + "Sub");
+    $("watchAlert").hidden = s !== "wOut" || !!on;
+    $("alertMe").hidden = pushFailed; $("remindMe").hidden = !pushFailed;
+    $("remindMe").href = `${CHECKIN_API}/trips/${watchId}/reminder.ics?lang=${lang}`;
+    $("watchNote").textContent = s !== "wOut" ? "" : on ? t("alertOn") : pushFailed && canPush ? t("alertFail") : "";
+    $("watchHelp").hidden = s !== "wLate";
+    if (s === "wLate") $("watchPlaces").innerHTML = [["wpStart", watched.start], ["wpEnd", watched.end]].map(([k, p]) => {
+      const at = p.map((x) => Number(x).toFixed(5)).join(", ");
+      return `<div><dt>${t(k)}</dt><dd><a href="https://maps.google.com/?q=${encodeURIComponent(at)}" target="_blank" rel="noopener" dir="ltr">${at}</a></dd></div>`;
+    }).join("");
+  }
+  $("alertMe").addEventListener("click", async () => {
+    $("alertMe").disabled = true;
+    try {
+      if (!(await askToNotify())) throw new Error("not allowed");
+      await watchTrip(watchId, "buddy");
+      localStorage.setItem(ALERT_KEY, 1);
+    } catch (e) { pushFailed = true; }
+    $("alertMe").disabled = false;
+    renderWatch();
+  });
+  if (watchId) { refreshWatch(); setInterval(refreshWatch, 30000); } else setInterval(renderTrip, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) watchId ? refreshWatch() : renderTrip(); });
 
   $("back").addEventListener("click", async () => {
     const trip = activeTrip();
@@ -520,12 +624,11 @@
   });
 
   // ---- Controls ----
-  const sheet = $("sheet");
   const expand = (open) => { sheet.classList.toggle("collapsed", !open); $("handle").setAttribute("aria-expanded", open); };
   $("handle").addEventListener("click", () => expand(sheet.classList.contains("collapsed")));
 
   map.on("click", (ev) => {
-    if (drive) return; // no accidental re-planning while driving
+    if (drive || watchId) return; // no accidental re-planning while driving, or on the buddy's page
     const cell = toCell(ev.latlng);
     if (!inside(cell)) return;
     clearNote(); view = "plan";
@@ -580,9 +683,11 @@
   // Hide the loader once the satellite image is decoded, so the map appears whole; then draw the route.
   const img = basemap.getElement();
   if (img.decode) await img.decode().catch(() => {});
+  // Wait for the drawn progress to reach 100%, then hold the finished mark briefly before revealing the map.
+  await new Promise((r) => setTimeout(r, Math.max(0, LOADER_MS - performance.now())));
+  loaderOn = false;
   $("loadDot").style.opacity = 1;
-  // Let the wordmark finish rising (it lands about 0.9 s after the page opens), so a fast load never flashes it blurred.
-  await new Promise((r) => setTimeout(r, calm ? 0 : Math.max(350, 1300 - performance.now())));
+  await new Promise((r) => setTimeout(r, calm ? 0 : 350));
   $("loader").classList.add("done");
   setTimeout(() => $("loader").remove(), 600);
   animate = true;
