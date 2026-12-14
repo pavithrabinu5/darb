@@ -1,12 +1,14 @@
 // Offline support: cache the whole page and its data on first visit, serve from cache after that.
 // Bump VERSION whenever any file below changes, so phones fetch the new copy.
-const VERSION = "darb-v7";
+const VERSION = "darb-v8";
 const FILES = ["./", "index.html", "style.css", "app.js", "planner.js", "vendor/leaflet.js", "vendor/leaflet.css",
   "data/meta.json", "data/grid.bin", "data/basemap.jpg",
   "manifest.webmanifest", "icons/mark.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "fonts/alexandria.woff2"];
 
 // skipWaiting + claim: a new version takes over on the next reload instead of waiting for every tab to close.
-self.addEventListener("install", (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+// cache: "reload" skips the browser's own cache, which can still hold the previous version's files for 10 minutes.
+self.addEventListener("install", (e) => e.waitUntil(caches.open(VERSION)
+  .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
     .then(() => self.clients.claim())));
