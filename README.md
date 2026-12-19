@@ -1,23 +1,37 @@
 # Darb (درب)
 
-**Safe, low-impact 4x4 routes through the Liwa dunes.**
-Tatweer Hackathon Edition 2 · Track 1: Environment · Al Dhafra
+**Safer, lower-impact 4x4 routes through the Liwa dunes.**
+Tatweer Hackathon Edition 2 · Track 1: Environment · Al Dhafra · Team Offscript (Pavithra Binu, Abhay Das)
 
-**Map page: https://pavithrabinu5.github.io/darb/**
-
-Every winter, thousands of 4x4s drive into the dunes around Tal Moreeb for the Liwa International Festival. Most drivers navigate by eye or with an arrow GPS that points straight at the destination. That straight line crosses steep slip faces, where vehicles roll over, and soft sabkha, where they get stuck. Each driver also cuts a fresh track. Off-road driving compacts desert soil and destroys the plants and the wildlife shelter that grow in it.
-
-Darb plans the route before you drive. It works like a robot's path planner: it builds a cost map of the terrain from free satellite data, then searches for the cheapest route with A*. The route:
-
-- stays under your vehicle's safe slope limit (no slip faces)
-- avoids soft sabkha and vegetation
-- reuses existing tracks, so many drivers share one scar instead of cutting many
-
-## First result: Tal Moreeb (Check-in 2)
+**Live demo: https://pavithrabinu5.github.io/darb/**. It opens in any phone browser with no account or install. Tap **Example route** to see a planned route straight away.
 
 ![Darb route vs straight line at Tal Moreeb](outputs/darb_map.png)
 
-From the festival grounds to a camp area 8 km north-west, for an SUV (22° slope limit), on Sentinel-2 imagery from 6 December 2026:
+## The problem
+
+Every winter the Liwa International Festival brings large crowds and many 4x4s into the dunes around Tal Moreeb. Drivers usually navigate by eye or with an arrow GPS that points straight at the destination. That straight line crosses steep slip faces, where vehicles roll over, and soft sabkha, where they get stuck. Each driver also cuts a fresh track, and off-road driving compacts desert soil and destroys the plants and the wildlife shelter that grow in it.
+
+**Who it is for:** drivers visiting the Liwa dunes, and the people who guide them: camp operators, off-road clubs and festival organisers.
+
+## What Darb does
+
+Darb plans the route before you drive. Like a robot's path planner, it builds a cost map of the terrain from free satellite data and searches it for the cheapest route with A*. The route:
+
+- stays under the chosen vehicle's slope limit (no slip faces)
+- avoids soft sabkha and vegetation
+- reuses existing tracks, so many drivers share one scar instead of cutting many
+
+The map page has three parts:
+
+1. **Route planner.** Pick a vehicle, tap a start (or use your location) and a destination. Darb draws its route next to the straight line, compares the two, shows a slope profile and downloads the route as GPX. The planner runs in the phone's browser. After one visit with signal, the page works offline, which matters deep in Liwa where there is no signal.
+2. **Drive mode.** Follows the phone's GPS along the route and warns (with a buzz) when the driver is more than 60 m off route or next to too-steep ground. It keeps the screen awake and records the drive as GPX.
+3. **Trip check-in.** The driver sets a return time and sends the trip link to a buddy from their own WhatsApp. If the driver hasn't checked in by the return time, Darb reminds them. After 15 more minutes it alerts the buddy, whose page shows the start, the destination and a 999 button. Darb asks for no names or phone numbers, and deletes trips 48 hours after they were due. Details: [`checkin/README.md`](checkin/README.md).
+
+The whole page is in Arabic and English, right to left included. It also shows today's sunset at Liwa and warns when a return time is after dark.
+
+## Results on real data
+
+From the festival grounds (22.976, 53.781) to a camp area 8 km north-west (23.033, 53.737), for an SUV (22° slope limit), on Copernicus elevation, Sentinel-2 imagery from 6 December 2026 and OpenStreetMap tracks:
 
 | | Straight line (arrow GPS) | Darb route |
 |---|---|---|
@@ -26,28 +40,37 @@ From the festival grounds to a camp area 8 km north-west, for an SUV (22° slope
 | Cells over the 22° slope limit | 2 | **0** |
 | Sabkha cells crossed | 25 | **1** |
 | On existing tracks | 17.5% | **53.5%** |
+| New tyre track, estimated | 17,134 m² | **11,092 m²** (6,042 m² less) |
 
-*Corrected on 8 December 2026.* The numbers we gave at Check-in 2 came from an elevation grid that sat about 5.5 km too far north: the study area crosses the 23° N edge of a Copernicus elevation tile, and the first version read only one tile. Darb now stitches every tile the area touches.
+The same trip for the other vehicles (`darb.py plan … --vehicle pickup|buggy`):
 
-Files: [`outputs/comparison.json`](outputs/comparison.json), [`outputs/routes.geojson`](outputs/routes.geojson), and [`outputs/darb_route.gpx`](outputs/darb_route.gpx), which you can load into Ardhi or any GPS app.
+| Vehicle (limit) | Darb length | Steepest | Over limit (straight → Darb) | Sabkha cells | On tracks |
+|---|---|---|---|---|---|
+| Pickup (20°) | 9.26 km | 15.1° | 3 → 0 | 1 | 52.9% |
+| Buggy (28°) | 9.32 km | 15.1° | 0 → 0 | 1 | 56.8% |
 
-## Try the map page
+**These are simulations on real coordinates and real data, not measurements from a drive.** One grid cell is 30 m. The tyre-track estimate is the off-track distance × a 2.5 m band for a 4x4's two tyre tracks, a rough guide. The map page shows the steepest slope as 15° because it stores slope in quarter degrees.
 
-**Live: https://pavithrabinu5.github.io/darb/** (open it once with signal; after that it works offline). To run it locally, serve [`docs/`](docs/index.html) with any web server, for example `python3 -m http.server --directory docs`. Pick a vehicle, tap a start and a destination (or start from your location), and Darb draws its route next to the straight line, with the comparison and a GPX download. The planner runs in the phone's browser, and after the first visit the page works offline, which matters deep in Liwa where there is no signal.
+*Corrected on 8 December 2026.* The numbers we gave at Check-in 2 came from an elevation grid that sat about 5.5 km too far north (the area crosses the 23° N edge of a Copernicus tile, and the first version read only one tile). Darb now stitches every tile the area touches.
 
-What else the page does:
+Files: [`outputs/comparison.json`](outputs/comparison.json), [`outputs/routes.geojson`](outputs/routes.geojson) and [`outputs/darb_route.gpx`](outputs/darb_route.gpx), which loads into Ardhi or any GPS app.
 
-- **Guided in three steps.** Start, destination, route: one question and one main button at each step, on a monochrome satellite map so the hazards and the route stand out.
-- **Arabic and English.** One tap switches the whole page, right to left included.
-- **Slope profile.** A chart of the slope along Darb's route and along the straight line, against the vehicle's limit.
-- **Impact figures.** Too-steep cells and vegetation avoided, and an estimate of fresh tyre track saved (off-track distance × a 2.5 m band).
-- **Sunset warning.** Shows today's sunset at Liwa, and warns when a trip's return time is after dark.
-- **Drive mode.** Follows the phone's GPS on the planned route, warns (with a buzz) when the driver is more than 60 m off route or next to too-steep ground, keeps the screen awake, and records the drive. The recording survives a reload and downloads as GPX, so test drives leave evidence.
-- **Installable.** It can be added to the home screen as an app, with its own icon.
+## Testing
 
-## Trip check-in
+- **People.** Two Liwa participants/visitors from outside the team used Darb in person through the live link on their own phones, one on an iPhone and one on a Samsung Android. Both planned a route. They found the route and the analysis correct, and found Darb working and efficient. It worked from the link alone on both phones, with no account or install, and they reported no blocking problems.
+- **Automated checks.** The browser planner must find a route exactly as cheap as the Python planner on the real Tal Moreeb data (`docs/planner.test.js`). The Python planner must go around a no-go slope on a synthetic map (`test_darb.py`). The check-in rules are tested on their own (`checkin/logic.test.mjs`).
+- **Not tested yet:** no one has driven a Darb route in the dunes.
 
-Deep in the dunes there is usually no signal, so Darb treats silence as the alarm. Before leaving, the driver sets a return time and sends the trip link to a buddy from their own WhatsApp. The buddy's page shows the route and whether the driver is out, late or back, and can turn on alerts. If the driver hasn't checked in by the return time, Darb reminds them. After 15 more minutes it alerts the buddy, with the start, the destination and a 999 button. iPhone browsers can't receive these alerts, so there the buddy adds a calendar reminder instead. Darb never asks for a name or phone number, and trips are deleted 48 hours after they were due. How it works: [`checkin/README.md`](checkin/README.md).
+## How it works
+
+| Layer | Source | Used as |
+|---|---|---|
+| Slope | Copernicus GLO-30 elevation (30 m) | Cost rises with slope; above the vehicle limit is a no-go |
+| Sabkha | Sentinel-2 L2A (blue/red ratio) | Higher cost (soft ground) |
+| Vegetation | Sentinel-2 L2A (NDVI above the sand baseline) | High cost |
+| Existing tracks | OpenStreetMap | Discounted cost, so traffic is consolidated |
+
+`darb.py` builds the layers and plans with minimum-cost path finding over the 30 m grid (`skimage.graph.route_through_array`). `darb.py export` writes the layers for the map page, and `docs/planner.js` runs the same cost model with A* in the browser. The trip check-in is a Cloudflare Worker with a small database and a one-minute timer (`checkin/`), and sends alerts with Web Push.
 
 ## Run it
 
@@ -59,27 +82,23 @@ uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python test_darb.py           # self-check on a synthetic map
 node docs/planner.test.js               # the browser planner must match the Python planner on real data
 node checkin/logic.test.mjs             # trip check-in rules
+python3 -m http.server --directory docs # then open http://localhost:8000
 ```
 
 Vehicles: `suv` (22°), `pickup` (20°), `buggy` (28°).
 
-## How it works
+## Limits
 
-| Layer | Source | Used as |
-|---|---|---|
-| Slope | Copernicus GLO-30 elevation (30 m) | Cost rises with slope; above the vehicle limit is a no-go |
-| Sabkha | Sentinel-2 L2A (blue/red ratio) | Higher cost (soft ground) |
-| Vegetation | Sentinel-2 L2A (NDVI above the sand baseline) | High cost |
-| Existing tracks | OpenStreetMap | Discounted cost, so traffic is consolidated |
+- **A planning aid, not for navigation.** 30 m elevation shows the big Liwa slip faces but not small ones. Drive with an experienced group.
+- **Tal Moreeb only** for now, not the wider Liwa area.
+- **Vegetation proxy:** sparse desert shrubs are faint at 10–30 m, and the layer hasn't been checked against photos taken in Liwa yet.
+- **Slope is direction-blind:** climbing and descending are scored the same.
+- **Not driven yet:** the results above are simulations on real data.
+- **iPhone alerts:** iPhone browsers can't receive Darb's alerts, so an iPhone buddy adds a calendar reminder instead, and an iPhone driver sees the "are you safe?" question only when they open the page.
 
-The route search is minimum-cost path finding over the 30 m grid (`skimage.graph.route_through_array`).
+## Impact
 
-## Known limits (being worked on)
-
-- **30 m elevation** shows the big Liwa slip faces clearly but not small ones. Darb plans a safe corridor; it does not replace driving judgment. **Not for navigation.**
-- **Vegetation proxy:** sparse desert shrubs are faint at 10–30 m. We will check the layer against geotagged photos taken in Liwa.
-- **Slope is direction-blind:** climbing and descending are scored the same. Direction-aware Hybrid A* is planned.
-- The map covers the Tal Moreeb area only for now.
+Each trip planned with Darb avoids slopes over the vehicle's limit and shifts driving onto tracks that already exist. On the example trip, about half the route runs on existing tracks instead of under a fifth, and the estimated new tyre track drops by about a third. If drivers share routes instead of each cutting a new line, damage concentrates on fewer tracks and the plants and soil between them are left alone. The trip check-in turns silence into an alarm for the people who go out of signal. Next: cover the wider Liwa area, check the vegetation layer against photos from Liwa, and drive a Darb route with an experienced group.
 
 ## What already exists
 
@@ -96,4 +115,4 @@ The route search is minimum-cost path finding over the 30 m grid (`skimage.graph
 
 ## AI tools used
 
-- Claude (Anthropic): research and documentation drafting, reviewed by the team.
+- Claude (Anthropic): writing code, design, testing, research and documentation, directed and reviewed by the team.
