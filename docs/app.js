@@ -43,6 +43,7 @@
       wpStart: "Start", wpEnd: "Destination",
       driving: "Driving", stopDrive: "Stop drive",
       d_wait: "Waiting for GPS…", d_noFix: "No GPS fix yet. Keep the phone where it can see the sky.",
+      d_denied: "Location is blocked for this page. Allow location for this site in your browser settings, then tap Drive again.",
       d_outside: "Outside the mapped area", d_on: "On route", d_off: "Off route by {m}\u00a0m", d_steep: "Too-steep ground next to you",
       recorded: "{km} km recorded · {pct}% within 60 m of the route",
       backToRoute: "Back to route", tripTitle: "Trip check-in",
@@ -94,6 +95,7 @@
       wpStart: "البداية", wpEnd: "الوجهة",
       driving: "أثناء القيادة", stopDrive: "إنهاء القيادة",
       d_wait: "بانتظار إشارة GPS…", d_noFix: "لا توجد إشارة GPS بعد. ضع الهاتف حيث يرى السماء.",
+      d_denied: "الموقع محظور لهذه الصفحة. اسمح بالوصول إلى الموقع لهذا الموقع من إعدادات المتصفح، ثم اضغط على القيادة مجددًا.",
       d_outside: "خارج المنطقة المغطاة", d_on: "على المسار", d_off: "خارج المسار بمسافة {m}\u00a0م", d_steep: "أرض شديدة الانحدار بجانبك",
       recorded: "تم تسجيل {km} كم · {pct}% ضمن 60 م من المسار",
       backToRoute: "العودة إلى المسار", tripTitle: "تسجيل الرحلة",
@@ -462,7 +464,8 @@
     if (!navigator.geolocation) return ($("rSub").textContent = t("noGeo"));
     localStorage.setItem(DRIVE_KEY, "[]");
     drive = { pts: [], state: "wait", v: {} };
-    drive.watch = navigator.geolocation.watchPosition(onFix, () => { if (drive) { drive.state = "noFix"; render(); } },
+    drive.watch = navigator.geolocation.watchPosition(onFix, (err) => { // code 1: the person or the browser blocked location
+      if (drive) { drive.state = err.code === 1 ? "denied" : "noFix"; render(); } },
       { enableHighAccuracy: true, maximumAge: 5000 });
     navigator.wakeLock?.request("screen").then((w) => { if (drive) drive.wake = w; else w.release(); }).catch(() => {});
     render();
