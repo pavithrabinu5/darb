@@ -2,7 +2,7 @@
 soft sabkha and vegetation, and stays on existing tracks where it can.
 
     python darb.py fetch                      # download free data for the area once
-    python darb.py plan 22.981,53.787 23.040,53.735 --vehicle suv
+    python darb.py plan 22.976,53.781 23.033,53.737 --vehicle suv
     python darb.py export                     # write layers for the offline map page in docs/
 
 Data: Copernicus GLO-30 DEM, Sentinel-2 L2A (Earth Search), OpenStreetMap tracks.
