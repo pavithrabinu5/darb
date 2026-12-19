@@ -21,6 +21,8 @@
       stStart: "Start", stEnd: "Destination", stRoute: "Route",
       tStart: "Where are you starting?", sStart: "Tap the map, or use your location.",
       tEnd: "Where to?", sEnd: "Tap your destination on the map. Red areas are too steep for your vehicle.",
+      intro: "Darb plans 4x4 routes through the Tal Moreeb dunes that avoid slopes too steep for your vehicle, soft sabkha and plants, and reuse existing tracks.",
+      example: "Example route", samePoint: "That's your start. Tap a destination somewhere else.",
       locate: "Use my location", restart: "Start over", vehicle: "Vehicle", suv: "SUV", pickup: "Pickup", buggy: "Buggy",
       lgSteep: "Too steep", lgSabkha: "Sabkha", lgVeg: "Vegetation",
       locating: "Finding your location…", noGeo: "This browser cannot share your location.",
@@ -70,6 +72,8 @@
       stStart: "البداية", stEnd: "الوجهة", stRoute: "المسار",
       tStart: "من أين تنطلق؟", sStart: "اضغط على الخريطة، أو استخدم موقعك.",
       tEnd: "إلى أين؟", sEnd: "اضغط على وجهتك على الخريطة. المناطق الحمراء شديدة الانحدار لمركبتك.",
+      intro: "يخطّط درب مسارات الدفع الرباعي في كثبان تل مرعب لتتجنّب المنحدرات الشديدة على مركبتك والسبخة الرخوة والنباتات، وتعيد استخدام المسارات القائمة.",
+      example: "مسار كمثال", samePoint: "هذه نقطة البداية. اضغط على وجهة في مكان آخر.",
       locate: "استخدم موقعي", restart: "ابدأ من جديد", vehicle: "المركبة", suv: "دفع رباعي", pickup: "بيك أب", buggy: "باجي",
       lgSteep: "شديد الانحدار", lgSabkha: "سبخة", lgVeg: "غطاء نباتي",
       locating: "جارٍ تحديد موقعك…", noGeo: "هذا المتصفح لا يستطيع مشاركة موقعك.",
@@ -310,6 +314,7 @@
       $("title").textContent = t(stage ? "tEnd" : "tStart");
       if (!$("sub").dataset.note) $("sub").textContent = t(stage ? "sEnd" : "sStart");
       $("locate").hidden = !!stage; $("restart").hidden = !stage;
+      $("example").hidden = !!stage; $("intro").hidden = !!stage;
     }
     if (v === "vRoute") renderResult();
     if (v === "vDrive") renderDrive();
@@ -454,7 +459,7 @@
   }, 0);
 
   function startDrive() {
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) return ($("rSub").textContent = t("noGeo"));
     localStorage.setItem(DRIVE_KEY, "[]");
     drive = { pts: [], state: "wait", v: {} };
     drive.watch = navigator.geolocation.watchPosition(onFix, () => { if (drive) { drive.state = "noFix"; render(); } },
@@ -632,6 +637,7 @@
     const cell = toCell(ev.latlng);
     if (!inside(cell)) return;
     clearNote(); view = "plan";
+    if (start && !end && cell[0] === start[0] && cell[1] === start[1]) return note("samePoint"); // a route needs two different points
     if (!start || end) { start = cell; end = null; } else { end = cell; animate = true; expand(true); }
     plan();
   });
@@ -643,6 +649,9 @@
   });
   const reset = () => { stopDrive(); start = end = null; view = "plan"; clearNote(); plan(); };
   $("restart").addEventListener("click", reset);
+  $("example").addEventListener("click", () => { // the README's example: festival grounds to a camp area 8 km north-west
+    clearNote(); view = "plan"; start = meta.reference.start; end = meta.reference.end; animate = true; expand(true); plan();
+  });
   $("newRoute").addEventListener("click", reset);
   $("driveBtn").addEventListener("click", startDrive);
   $("stopDrive").addEventListener("click", stopDrive);
@@ -675,7 +684,7 @@
   const pt = (k) => (params.get(k) || "").split(",").map(Number);
   if (params.has("s") && params.has("e")) {
     const s = toCell({ lat: pt("s")[0], lng: pt("s")[1] }), e = toCell({ lat: pt("e")[0], lng: pt("e")[1] });
-    if (inside(s) && inside(e)) { start = s; end = e; }
+    if (inside(s) && inside(e) && (s[0] !== e[0] || s[1] !== e[1])) { start = s; end = e; }
   }
   $("credits").textContent = t("credits", { d: sceneDate });
   drawHazards();
