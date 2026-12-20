@@ -113,6 +113,4 @@ Each trip planned with Darb avoids slopes over the vehicle's limit and shifts dr
 - Tracks: © OpenStreetMap contributors, ODbL.
 - Typeface and logo wordmark: Alexandria by Mohamed Gaber and Julieta Ulanovsky, SIL Open Font License 1.1 (bundled in `docs/fonts/`, licence alongside).
 
-## AI tools used
 
-- Claude (Anthropic): writing code, design, testing, research and documentation, directed and reviewed by the team.
