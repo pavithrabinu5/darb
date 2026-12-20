@@ -1,7 +1,7 @@
 # Darb (درب)
 
 **Safer, lower-impact 4x4 routes through the Liwa dunes.**
-Tatweer Hackathon Edition 2 · Track 1: Environment · Al Dhafra · Team Offscript (Pavithra Binu, Abhay Das)
+Tatweer Hackathon Edition 2 · Track 1: Environment · Al Dhafra · Team Offscript 
 
 **Live demo: https://pavithrabinu5.github.io/darb/**. It opens in any phone browser with no account or install. Tap **Example route** to see a planned route straight away.
 
